@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="repository.masterwork" name="MasterWork Repository" version="1.0.0" provider-name="Jamiesturn">
+<addon id="repository.masterwork" name="MasterWork Repository" version="1.0.1" provider-name="Jamiesturn">
     <extension point="xbmc.addon.repository" name="MasterWork Repository">
         <dir>
-            <info compressed="false">https://githubusercontent.comjamiesturn/skin.master.work/main/zips/addons.xml</info>
-            <checksum>https://githubusercontent.comjamiesturn/skin.master.work/main/zips/addons.xml.md5</checksum>
-            <datadir zip="true">https://githubusercontent.comjamiesturn/skin.master.work/main/zips/</datadir>
+            <info compressed="false">https://jamiesturn.github.io/skin.master.work/zips/addons.xml</info>
+            <checksum>https://jamiesturn.github.io/skin.master.work/zips/addons.xml.md5</checksum>
+            <datadir zip="true">https://jamiesturn.github.io/skin.master.work/zips/</datadir>
         </dir>
     </extension>
     <extension point="xbmc.addon.metadata">
@@ -24,7 +24,6 @@
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="resource.images.studios.white" optional="true"/>
         <import addon="resource.images.studios.coloured" optional="true"/>
-        <import addon="plugin.video.themoviedb.helper" optional="true"/>
     </requires>
     <extension point="xbmc.gui.skin" debugging="false">
         <res width="1920" height="1080" aspect="16:9" default="true" folder="xml"/>
@@ -42,7 +41,7 @@
     </extension>
     <!-- rows the skin makes itself from the Kodi library (plugin://skin.master.work/?list=...) -->
     <extension point="xbmc.python.pluginsource" library="scripts/plugin.py">
-        <provides/>
+        <provides>video</provides>
     </extension>
     <extension point="xbmc.addon.metadata">
         <summary lang="en_GB">MasterWork - a Poster-centric glassy skin</summary>
