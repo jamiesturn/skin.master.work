@@ -5,10 +5,10 @@
     <controls>
         <include>DialogDim</include>
         <control type="group">
-            <left>0</left>
-            <top>0</top>
-            <width>100%</width>
-            <height>100%</height>
+            <centerleft>50%</centerleft>
+            <centertop>50%</centertop>
+            <width>1920</width>
+            <height>1080</height>
         <control type="image">
             <centerleft>50%</centerleft>
             <top>218</top>
