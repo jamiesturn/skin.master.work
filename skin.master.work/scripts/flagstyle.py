@@ -1,0 +1,9 @@
+import xbmc, xbmcgui
+MODES = [("", "Pure Black (OLED)"), ("hdr", "Accent HDR & Dolby Vision"), ("all", "Accent All Flags")]
+cur = xbmc.getInfoLabel("Skin.String(masterwork.flagstyle)") or ""
+pre = next((i for i, (val, _) in enumerate(MODES) if val == cur), 0)
+idx = xbmcgui.Dialog().select("Media Flag Style", [lbl for _, lbl in MODES], preselect=pre)
+if idx >= 0:
+    val, lbl = MODES[idx]
+    xbmc.executebuiltin(f"Skin.SetString(masterwork.flagstyle,{val})")
+    xbmc.executebuiltin(f"Skin.SetString(masterwork.flagstyle.label,{lbl})")

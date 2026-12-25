@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.masterwork" name="MasterWork Repository" version="1.0.0" provider-name="Jamiesturn">
+    <extension point="xbmc.addon.repository" name="MasterWork Repository">
+        <dir>
+            <info compressed="false">https://githubusercontent.comjamiesturn/skin.master.work/main/zips/addons.xml</info>
+            <checksum>https://githubusercontent.comjamiesturn/skin.master.work/main/zips/addons.xml.md5</checksum>
+            <datadir zip="true">https://githubusercontent.comjamiesturn/skin.master.work/main/zips/</datadir>
+        </dir>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">MasterWork Kodi Skin Repository</summary>
+        <description lang="en_GB">Official repository for the MasterWork poster-centric multi-aspect-ratio Kodi skin and updates.</description>
+        <platform>all</platform>
+        <assets>
+            <icon>resources/icon.png</icon>
+            <fanart>resources/fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>

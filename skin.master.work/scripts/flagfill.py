@@ -1,0 +1,9 @@
+import xbmc, xbmcgui
+MODES = [("", "Gradient"), ("solid", "Solid")]
+cur = xbmc.getInfoLabel("Skin.String(masterwork.flagfill)") or ""
+pre = next((i for i, (val, _) in enumerate(MODES) if val == cur), 0)
+idx = xbmcgui.Dialog().select("Media Flag Fill", [lbl for _, lbl in MODES], preselect=pre)
+if idx >= 0:
+    val, lbl = MODES[idx]
+    xbmc.executebuiltin(f"Skin.SetString(masterwork.flagfill,{val})")
+    xbmc.executebuiltin(f"Skin.SetString(masterwork.flagfill.label,{lbl})")
