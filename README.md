@@ -5,12 +5,12 @@
 <h1 align="center">MasterWork (<code>skin.master.work</code>)</h1>
 
 <p align="center">
-  **MasterWork** is a Poster-centric skin focusing solely on Movies and TV, maximizing space wherever possible to give you the biggest posters, at every common aspect ratio, and even uncommon ones! <b>12 supported aspect ratios</b> (<code>4:5</code>, <code>1:1</code>, <code>5:4</code>, <code>4:3</code>, <code>3:2</code>, <code>16:10</code>, <code>16:9</code>, <code>17:9</code>, <code>18:9</code>, <code>19.5:9</code>, <code>21:9</code>, and <code>32:9</code>).
+  MasterWork is a Poster-centric skin focusing solely on Movies and TV, maximizing space wherever possible to give you the biggest posters, at every common aspect ratio, and even uncommon ones! <b>12 supported aspect ratios</b> (<code>4:5</code>, <code>1:1</code>, <code>5:4</code>, <code>4:3</code>, <code>3:2</code>, <code>16:10</code>, <code>16:9</code>, <code>17:9</code>, <code>18:9</code>, <code>19.5:9</code>, <code>21:9</code>, and <code>32:9</code>).
 </p>
 
 ---
 
-This skin was the product of about 3 weeks of banging my head against the wall for 20 hours every day. I was quite frustrated how few skins had proper big poster views, and especially ones that supported more than 16:9. I made my own viewtype first about a month ago by modifying an unused viewtype in a skin, but was also annoyed at its visual language breaking on non-ultrawide ratios, and so eventually decided to try my hand at making a skin myself. This is a HEAVILY modified and stripped down (to focus on playing your local movies and TV library) version of the Lucent skin, since it had a aesthetic I liked, and it was wholly independent so I didn't have to deal with dependencies on external plugins or resources. And here it is. I hope you have fun with it!
+This skin was the product of about 3 weeks of banging my head against the wall for 20 hours every day. I was quite frustrated how few skins had proper big poster views, and especially ones that supported more than 16:9. I made my own viewtype first about a month ago by modifying an unused viewtype in a skin, but was also annoyed at its visual language breaking on non-ultrawide ratios, and so eventually decided to try my hand at making a skin myself. This is a HEAVILY modified and stripped down (to focus on playing your local movies and TV library) version of the [Lucent](https://github.com/djdirty60/Lucent) skin by djdirty60, since it had a aesthetic I liked, and it was wholly independent so I didn't have to deal with dependencies on external plugins or resources. And here it is. I hope you have fun with it!
 
 ***NOTE:*** At this time this skin does not support Music or PVR features or other non-Movie/TV explicitly, though at least music support via additional library views may be added in the future. This is still a work in progress and things are likely to change, but I'm happy to receive any bug reports or ideas on improving the user experience.
 
@@ -20,8 +20,14 @@ This skin was the product of about 3 weeks of banging my head against the wall f
 - **Full Info & Cast Pages**: Rich metadata, media codec/HDR flags, collection shelves, studio pages, custom widgets and filters to display the filmographies of writers and composers along with Kodi's native support for director filmographies.
 - **Custom Fonts & Intro**: Bundled **Inter**, **IBM Plex Serif**, and **iMWritingMono Nerd Font**.
 
-## Installation
-1. Download **`skin.master.work-0.75.zip`** from the [Releases](../../releases) page (or from this repository root).
+## Installation (Repo Method)
+1. Download **`repository.masterwork-1.0.0.zip`** from the [Releases](../../releases) page, or enter "https://jamiesturn.github.io/skin.master.work/" (with the trailing slash /) in Kodi's file manger and give it whatever name you like.
+2. In Kodi, enable **Settings → System → Add-ons → Unknown sources**.
+3. Go to **Add-ons → Install from zip file** and browse to and select `repository.masterwork-1.0.0.zip` if you downloaded the zip, or go to whatever you named the source and install the repo.
+4. Then back out, go to Install From Repository and install the skin.
+
+## Installation (ZIP Method)
+1. Download **`skin.master.work-0.75.zip`** from the [Releases](../../releases) page.
 2. In Kodi, enable **Settings → System → Add-ons → Unknown sources**.
 3. Go to **Add-ons → Install from zip file** and select `skin.master.work-0.75.zip`.
 4. Confirm **Yes** when Kodi asks to switch to **MasterWork**.
