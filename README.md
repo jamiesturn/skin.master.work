@@ -17,8 +17,9 @@ This skin was the product of about 3 weeks of banging my head against the wall f
 ## Features
 - **True Multi-Aspect-Ratio Layouts**: Native responsive views, dialogs, OSD bars, and dock placement (Left, Right, Top, Bottom) tailored for various ratios like tall (`4:5`), standard (`16:9`), and ultrawide (`21:9` / `32:9`) displays.
 - **Poster-Centric Library & Widgets**: Large posters, dynamic poster-color ambient glow and focus rings, inline trailers on focus, and customizable Home rows.
-- **Full Info & Cast Pages**: Rich metadata, media codec/HDR flags, collection shelves, studio pages, custom widgets and filters to display the filmographies of writers and composers along with Kodi's native support for director filmographies.
+- **Full Info & Cast Pages**: Rich metadata, media codec/HDR flags, collection shelves, studio pages, custom widgets and filters to display the filmographies of writers and composers along with Kodi's native support for director filmographies (This requires either local NFOs with proper tags -- I use tinymediamanager -- or API keys from OMDb, MDBList, or TMDb. Composers are recognized either tagged as composer, or under crew/other tags with composer/music by as the role/subrole.).
 - **Custom Fonts & Intro**: Bundled **Inter**, **IBM Plex Serif**, and **iMWritingMono Nerd Font**.
+- **Lots of built-in customization**: Don't like the menu on the left? Move it to any side of the screen. Don't like that it stays black? Have it follow your accent color. Don't like a built-in row/widget? Change it to whatever you want. There's SO much more but I'll let you find out yourself.
 
 ## Installation (Repo Method)
 1. Download **`repository.masterwork-1.0.1.zip`** from the [Releases](../../releases) page, or enter "https://jamiesturn.github.io/skin.master.work/" (with the trailing slash /) in Kodi's file manger and give it whatever name you like.
