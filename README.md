@@ -14,6 +14,8 @@ This skin was the product of about 3 weeks of banging my head against the wall f
 
 ***NOTE:*** At this time this skin does not support Music or PVR features or other non-Movie/TV explicitly, though at least music support via additional library views may be added in the future. This is still a work in progress and things are likely to change, but I'm happy to receive any bug reports or ideas on improving the user experience.
 
+Tested on Kodi 22 Master.
+
 ## Features
 - **True Multi-Aspect-Ratio Layouts**: Native responsive views, dialogs, OSD bars, and dock placement (Left, Right, Top, Bottom) tailored for various ratios like tall (`4:5`), standard (`16:9`), and ultrawide (`21:9` / `32:9`) displays.
 - **Poster-Centric Library & Widgets**: Large posters, dynamic poster-color ambient glow and focus rings, inline trailers on focus, and customizable Home rows.
