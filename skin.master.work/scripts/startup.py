@@ -264,11 +264,13 @@ def clear_widget_cache(notify_user=True):
                     pass
                 return m.group(0)
 
-            new_txt = re.sub(r'xsp=([^<"&]+)', _add_unwatched, txt)
-            if new_txt != txt:
-                with open(sxml, "w", encoding="utf-8") as fh:
-                    fh.write(new_txt)
-                migrated = True
+            for m_setting in re.finditer(r'<setting id="(masterwork\.tab\d+\.w\d+\.path)"[^>]*>([^<]+)</setting>', txt):
+                sid, sval = m_setting.group(1), m_setting.group(2).replace("&amp;", "&")
+                new_val = re.sub(r'xsp=([^<"&]+)', _add_unwatched, sval)
+                if new_val != sval:
+                    safe_val = new_val.replace('"', "'")
+                    xbmc.executebuiltin(f'Skin.SetString({sid},"{safe_val}")')
+                    migrated = True
         except Exception as exc:
             log(f"widget settings migrate: {exc}")
 
