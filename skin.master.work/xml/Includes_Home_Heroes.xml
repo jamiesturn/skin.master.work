@@ -580,7 +580,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -947,7 +947,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -1314,7 +1314,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -1681,7 +1681,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -2048,7 +2048,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -2415,7 +2415,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -2782,7 +2782,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -3149,7 +3149,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -3516,7 +3516,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -3883,7 +3883,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -4250,7 +4250,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -4617,7 +4617,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -4984,7 +4984,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -5351,7 +5351,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -5718,7 +5718,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -6085,7 +6085,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -6452,7 +6452,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -6819,7 +6819,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -7186,7 +7186,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>
@@ -7553,7 +7553,7 @@
                     <font>font12</font>
                     <textcolor>$VAR[MasterWorkHeroText3]</textcolor>
                     <shadowcolor>$VAR[MasterWorkTextShadow]</shadowcolor>
-                    <label>$INFO[Window(home).Property(masterwork.info.key)|Container(8091).ListItem.Genre]</label>
+                    <label>$INFO[Container(8091).ListItem.Genre]</label>
                     <visible>true</visible>
                 </control>
             </control>

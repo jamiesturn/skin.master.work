@@ -53,10 +53,18 @@ def log(text):
 
 
 def key():
+    stored = (xbmc.getInfoLabel("Skin.String(masterwork.key.omdb)") or "").strip()
+    if stored:
+        return stored
     try:
         with xbmcvfs.File(KEYFILE) as fh:
             val = (fh.read() or "").strip()
             if val:
+                xbmc.executebuiltin(f'Skin.SetString(masterwork.key.omdb,"{val}")', True)
+                try:
+                    xbmcvfs.delete(KEYFILE)
+                except Exception:  # noqa: BLE001
+                    pass
                 return val
     except Exception:  # noqa: BLE001
         pass
@@ -142,10 +150,18 @@ def _lh_key(setting_id):
 
 
 def mdb_key():
+    stored = (xbmc.getInfoLabel("Skin.String(masterwork.key.mdblist)") or "").strip()
+    if stored:
+        return stored
     try:
         with xbmcvfs.File(MDB_KEYFILE) as fh:
             val = (fh.read() or "").strip()
             if val:
+                xbmc.executebuiltin(f'Skin.SetString(masterwork.key.mdblist,"{val}")', True)
+                try:
+                    xbmcvfs.delete(MDB_KEYFILE)
+                except Exception:  # noqa: BLE001
+                    pass
                 return val
     except Exception:  # noqa: BLE001
         pass
@@ -718,8 +734,12 @@ def set_key():
     if new is None:
         return
     os.makedirs(xbmcvfs.translatePath(DIR), exist_ok=True)
-    with open(xbmcvfs.translatePath(KEYFILE), "w", encoding="utf-8") as fh:
-        fh.write(new.strip())
+    val = new.strip()
+    xbmc.executebuiltin(f'Skin.SetString(masterwork.key.omdb,"{val}")' if val else "Skin.Reset(masterwork.key.omdb)", True)
+    try:
+        xbmcvfs.delete(KEYFILE)
+    except Exception:
+        pass
     if new.strip():
         test()
 

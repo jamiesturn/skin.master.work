@@ -1208,11 +1208,11 @@ msgstr ""
 
 
 msgctxt "#31336"
-msgid "What's new"
+msgid "Patch Notes"
 msgstr ""
 
 msgctxt "#31337"
-msgid "The changes of every version"
+msgid "View recent updates and changelog"
 msgstr ""
 
 msgctxt "#31530"

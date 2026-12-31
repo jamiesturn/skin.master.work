@@ -754,28 +754,19 @@ def focused_fanart():
                 if art:
                     return art
     first = ""
-    # 1. Episode containers: 5601 (SeriesPage episode row), 593 (TwoPaneList).
-    for _cid in (5601, 593):
-        for _prefix in ("Container.ListItem.Art", "ListItem.Art"):
-            for _at in ("fanart", "tvshow.fanart"):
-                _n = f"{_prefix}({_at})".replace(".", f"({_cid}).", 1)
-                _v = _try_fanart(_n, first)
-                if _v:
-                    first, ret = _v
-                    if ret is not None:
-                        return ret
-    # 2. Poster showcase containers: 591, 592, 594, 595.
-    for _cid in (591, 592, 594, 595):
-        for _prefix in ("Container.ListItem.Art", "ListItem.Art"):
-            for _at in ("fanart", "tvshow.fanart"):
-                _n = f"{_prefix}({_at})".replace(".", f"({_cid}).", 1)
-                _v = _try_fanart(_n, first)
-                if _v:
-                    first, ret = _v
-                    if ret is not None:
-                        return ret
-    # 3. General poster containers: 50-87.
-    for _cid in range(50, 88):
+    # Prefer the active focused item directly when not on Home (fixes stale hidden container 50/5601 fanart in views)
+    if not xbmc.getCondVisibility("Window.IsActive(home)"):
+        for name in ("ListItem.Art(fanart)", "Container.ListItem.Art(fanart)",
+                     "ListItem.Art(tvshow.fanart)", "Container.ListItem.Art(tvshow.fanart)",
+                     "ListItem.Property(Fanart_Image)", "Container.Art(fanart)"):
+            art = xbmc.getInfoLabel(name)
+            if art:
+                return art
+
+    # Only probe explicit container IDs that are currently visible on screen
+    for _cid in (5601, 593, 591, 592, 594, 595) + tuple(range(50, 88)):
+        if not xbmc.getCondVisibility(f"Control.IsVisible({_cid})"):
+            continue
         for _prefix in ("Container.ListItem.Art", "ListItem.Art"):
             for _at in ("fanart", "tvshow.fanart"):
                 _n = f"{_prefix}({_at})".replace(".", f"({_cid}).", 1)

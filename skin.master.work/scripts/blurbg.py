@@ -49,6 +49,12 @@ AR_TOLERANCE = 0.08
 BLACK_LUMA_THRESHOLD = 16
 EDGE_FRACTION = 0.30
 
+def get_blur_radius():
+    raw = (xbmc.getInfoLabel("Skin.String(masterwork.blur.radius)") or "").strip()
+    if raw.isdigit():
+        return max(5, min(80, int(raw)))
+    return GAUSSIAN_RADIUS
+
 _cache_lock = threading.Lock()
 
 
@@ -204,7 +210,8 @@ def _worker():
             continue
 
         _pending_urls.add(fanart_url)
-        md5_tag = _md5(fanart_url)
+        radius = get_blur_radius()
+        md5_tag = _md5(f"{fanart_url}|r={radius}")
         expected_crop = os.path.join(CACHE_DIR, f"{md5_tag}_crop.jpg")
         expected_blur = os.path.join(CACHE_DIR, f"{md5_tag}_blur.jpg")
         crop_path = expected_crop if os.path.isfile(expected_crop) and os.path.getsize(expected_crop) > 0 else ""
@@ -252,12 +259,14 @@ def _worker():
             _log(f"crop saved {crop_path}")
 
         if needs_blur:
-            if cropped_w > TARGET_WIDTH:
-                ratio = TARGET_WIDTH / cropped_w
+            dyn_width = 960 if radius < 16 else (640 if radius < 24 else TARGET_WIDTH)
+            if cropped_w > dyn_width:
+                ratio = dyn_width / cropped_w
                 new_h = int(cropped_h * ratio)
-                img = img.resize((TARGET_WIDTH, new_h), Image.LANCZOS)
+                img = img.resize((dyn_width, new_h), Image.BILINEAR)
 
-            blurred = img.filter(ImageFilter.GaussianBlur(GAUSSIAN_RADIUS))
+            blurred = img.filter(ImageFilter.GaussianBlur(radius))
+            blurred = blurred.filter(ImageFilter.BoxBlur(max(2, radius // 3)))
             blurred.save(expected_blur, "JPEG", quality=CACHE_QUALITY_BLUR)
             blur_path = expected_blur
             _log(f"blur saved {blur_path}")
@@ -289,9 +298,15 @@ def _ensure_worker():
 _blur_callbacks = {}  # fanart_url -> callback
 
 
-def update(fanart_url):
-    """Queue blur/background processing for *fanart_url* (immediately clearing stale art on change)."""
+def update(fanart_url, force=False):
+    """Queue blur/background processing for *fanart_url* (immediately clearing stale art on mismatch)."""
     global _latest_url, _active_url
+    if xbmc.getCondVisibility("Skin.HasSetting(masterwork.blur.off)"):
+        _latest_url = ""
+        _active_url = ""
+        clear_properties()
+        return
+
     url = (fanart_url or "").strip()
     if not url:
         _latest_url = ""
@@ -299,17 +314,29 @@ def update(fanart_url):
         clear_properties()
         return
 
-    if url != _active_url:
+    radius = get_blur_radius()
+    md5_tag = _md5(f"{url}|r={radius}")
+    expected_crop = os.path.join(CACHE_DIR, f"{md5_tag}_crop.jpg")
+    expected_blur = os.path.join(CACHE_DIR, f"{md5_tag}_blur.jpg")
+
+    if force:
+        for p in (expected_crop, expected_blur):
+            try:
+                if os.path.exists(p):
+                    os.remove(p)
+            except OSError:
+                pass
+        _active_url = ""
+        _pending_urls.discard(url)
+
+    cur_src = HOME.getProperty("masterwork.blurbg.src")
+    if url != _active_url or cur_src != url or force:
         _active_url = url
         _latest_url = url
-        # Immediately clear previous item's blurred/cropped backdrop so stale artwork never lingers
-        # while the new item's artwork is resolved or when the new item doesn't need blur/crop!
-        md5_tag = _md5(url)
-        expected_crop = os.path.join(CACHE_DIR, f"{md5_tag}_crop.jpg")
-        expected_blur = os.path.join(CACHE_DIR, f"{md5_tag}_blur.jpg")
         has_crop = os.path.isfile(expected_crop) and os.path.getsize(expected_crop) > 0
         has_blur = os.path.isfile(expected_blur) and os.path.getsize(expected_blur) > 0
-        if has_blur:
+        if has_blur and not force:
+            HOME.setProperty("masterwork.blurbg.src", url)
             HOME.setProperty("masterwork.blurbg.blur", expected_blur)
             HOME.setProperty("masterwork.blurbg.crop", expected_crop if has_crop else "")
             return
@@ -321,6 +348,7 @@ def update(fanart_url):
     def _callback(furl, blur_path, crop_path):
         if furl != _latest_url:
             return
+        HOME.setProperty("masterwork.blurbg.src", furl if (blur_path or crop_path) else "")
         HOME.setProperty("masterwork.blurbg.blur", blur_path or "")
         HOME.setProperty("masterwork.blurbg.crop", crop_path or "")
 
@@ -340,11 +368,29 @@ def update(fanart_url):
 
 def clear_properties():
     """Clear any cached blur/crop properties so Kodi falls back to raw fanart."""
+    HOME.setProperty("masterwork.blurbg.src", "")
     HOME.setProperty("masterwork.blurbg.blur", "")
     HOME.setProperty("masterwork.blurbg.crop", "")
 
 
-# Shutdown helper (called by the service on exit).
+def clear_cache():
+    """Delete all cached blur/crop images on disk and reset properties."""
+    global _active_url, _latest_url
+    _active_url = ""
+    _latest_url = ""
+    _pending_urls.clear()
+    clear_properties()
+    try:
+        for fn in os.listdir(CACHE_DIR):
+            if fn.endswith(("_blur.jpg", "_crop.jpg")):
+                try:
+                    os.remove(os.path.join(CACHE_DIR, fn))
+                except OSError:
+                    pass
+    except OSError:
+        pass
+
+
 def shutdown():
     global _latest_url, _active_url
     _latest_url = ""
@@ -355,3 +401,17 @@ def shutdown():
         _worker_thread.join(timeout=5)
         _worker_thread = None
     _blur_callbacks.clear()
+
+
+if __name__ == "__main__":
+    arg = sys.argv[1].strip().lower() if len(sys.argv) > 1 else ""
+    if arg == "clearcache":
+        clear_cache()
+        HOME.setProperty("masterwork.tint.force", "1")
+        xbmcgui.Dialog().notification("MasterWork", "Blur & tint cache cleared", xbmcgui.NOTIFICATION_INFO, 2500)
+    elif arg == "refresh":
+        cur = HOME.getProperty("masterwork.blurbg.src") or xbmc.getInfoLabel("ListItem.Art(fanart)")
+        if cur:
+            update(cur, force=True)
+        HOME.setProperty("masterwork.tint.force", "1")
+        xbmcgui.Dialog().notification("MasterWork", "Refreshing blur & tint…", xbmcgui.NOTIFICATION_INFO, 2000)

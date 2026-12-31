@@ -21,7 +21,7 @@ _NL = xbmc.getLanguage(xbmc.ISO_639_1) == "nl"
 
 # key, Kodi string id (the same labels the dialog shows)
 STANDARD = [("quit", 13012), ("off", 13016), ("sleep", 13011), ("reboot", 13013),
-            ("logoff", 20126), ("inhibit", 13017), ("settings", 5)]
+            ("logoff", 20126), ("inhibit", 13017), ("settings", 5), ("reload", 20183)]
 
 T = {
     "title": ("Power menu", "Afsluitmenu"),

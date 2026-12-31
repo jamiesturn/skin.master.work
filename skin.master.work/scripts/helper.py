@@ -97,13 +97,168 @@ def run():
                 log(f"Kodi is closing ({method}) - stopping")
                 return
             if method in ("VideoLibrary.OnUpdate", "VideoLibrary.OnScanFinished", "VideoLibrary.OnRemove", "VideoLibrary.OnCleanFinished"):
+                fid = xbmc.getInfoLabel("System.CurrentControlId") or ""
+                if fid.isdigit() and (8101 <= int(fid) <= 8115 or 8201 <= int(fid) <= 8215):
+                    slot_idx = int(fid) % 100
+                    psrc = HOME.getProperty(f"masterwork.slot.{slot_idx}.src") or ""
+                    if psrc:
+                        HOME.setProperty("masterwork.priority_src", psrc)
                 HOME.setProperty("masterwork.lib.changed", f"{time.time():.0f}")
 
         def onScreensaverDeactivated(self):  # noqa: N802 - Kodi's name
             back_trace.update(home=False)                # 2.1.17: log the first seconds after the screensaver too
             log("screensaver off")
 
+    class PlaybackResumeTracker(xbmc.Player):
+        """Sync movie/episode/file resume points to VideoLibrary on pause/stop/end and refresh Continue Watching."""
+        def __init__(self):
+            super().__init__()
+            self.active = {}
+
+        def _capture_now(self):
+            if not self.isPlayingVideo():
+                return
+            try:
+                pos = float(self.getTime() or 0.0)
+                tot = float(self.getTotalTime() or 0.0)
+            except Exception:
+                return
+            if tot <= 0:
+                return
+            dbtype = (xbmc.getInfoLabel("VideoPlayer.DBType") or "").strip().lower()
+            dbid = (xbmc.getInfoLabel("VideoPlayer.DBID") or "").strip()
+            tmdb_id = (xbmc.getInfoLabel("VideoPlayer.UniqueID(tmdb)") or "").strip()
+            imdb_id = (xbmc.getInfoLabel("VideoPlayer.UniqueID(imdb)") or "").strip()
+            title = (xbmc.getInfoLabel("VideoPlayer.OriginalTitle") or xbmc.getInfoLabel("VideoPlayer.Title") or "").strip()
+            year = (xbmc.getInfoLabel("VideoPlayer.Year") or "").strip()
+            fpath = ""
+            try:
+                fpath = self.getPlayingFile() or ""
+            except Exception:
+                pass
+            self.active = {
+                "dbtype": dbtype, "dbid": dbid, "tmdb_id": tmdb_id, "imdb_id": imdb_id,
+                "title": title, "year": year, "file": fpath, "pos": pos, "total": tot,
+            }
+
+        def _resolve_dbid(self, info):
+            if info.get("dbid") and info["dbid"].isdigit() and int(info["dbid"]) > 0:
+                return info.get("dbtype") or "movie", int(info["dbid"])
+            title = (info.get("title") or "").strip()
+            if not title:
+                return "", 0
+            try:
+                year_int = int(str(info.get("year") or "0")[:4])
+            except ValueError:
+                year_int = 0
+            req = {
+                "jsonrpc": "2.0", "id": 1, "method": "VideoLibrary.GetMovies",
+                "params": {"properties": ["title", "year", "uniqueid"]},
+            }
+            try:
+                res = json.loads(xbmc.executeJSONRPC(json.dumps(req)))
+                movies = ((res.get("result") or {}).get("movies") or [])
+                for m in movies:
+                    uids = m.get("uniqueid") or {}
+                    if info.get("tmdb_id") and str(uids.get("tmdb") or "") == info["tmdb_id"]:
+                        return "movie", int(m["movieid"])
+                    if info.get("imdb_id") and str(uids.get("imdb") or "") == info["imdb_id"]:
+                        return "movie", int(m["movieid"])
+                    if m.get("title", "").strip().lower() == title.lower() and (not year_int or int(m.get("year") or 0) == year_int):
+                        return "movie", int(m["movieid"])
+            except Exception:
+                pass
+            return "", 0
+
+        def _flush_resume(self, ended=False):
+            info = dict(self.active)
+            if not info or info.get("total", 0) <= 0:
+                return
+            pos = 0 if ended else int(info.get("pos") or 0)
+            tot = int(info.get("total") or 0)
+            if not ended and (pos < 60 or (tot > 0 and (pos / float(tot)) >= 0.92)):
+                if tot > 0 and (pos / float(tot)) >= 0.92:
+                    pos = 0
+                    ended = True
+                else:
+                    return
+            dbtype, dbid = self._resolve_dbid(info)
+            if dbid > 0:
+                if dbtype == "episode":
+                    method = "VideoLibrary.SetEpisodeDetails"
+                    params = {"episodeid": dbid, "resume": {"position": pos, "total": tot}}
+                    if ended:
+                        params["playcount"] = 1
+                else:
+                    method = "VideoLibrary.SetMovieDetails"
+                    params = {"movieid": dbid, "resume": {"position": pos, "total": tot}}
+                    if ended:
+                        params["playcount"] = 1
+                try:
+                    xbmc.executeJSONRPC(json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}))
+                except Exception:
+                    pass
+            if info.get("file") and not info["file"].startswith("plugin://"):
+                try:
+                    fb_path = xbmcvfs.translatePath("special://profile/addon_data/skin.master.work/resume_fallback.json")
+                    fb = {}
+                    if os.path.isfile(fb_path):
+                        with open(fb_path, "r", encoding="utf-8") as fh:
+                            fb = json.load(fh) or {}
+                    if pos > 0:
+                        fb[info["file"]] = {"position": pos, "total": tot, "at": int(time.time())}
+                    else:
+                        fb.pop(info["file"], None)
+                    with open(fb_path, "w", encoding="utf-8") as fh:
+                        json.dump(fb, fh)
+                except Exception:
+                    pass
+            HOME.setProperty("masterwork.lib.changed", f"{time.time():.0f}")
+            HOME.setProperty("masterwork.rows.dirty", str(time.time()))
+            if ended:
+                self.active = {}
+
+        def onAVStarted(self):  # noqa: N802
+            self._capture_now()
+            fpath = self.active.get("file") or ""
+            if fpath and not fpath.startswith("plugin://") and self.active.get("pos", 0) < 5:
+                try:
+                    fb_path = xbmcvfs.translatePath("special://profile/addon_data/skin.master.work/resume_fallback.json")
+                    if os.path.isfile(fb_path):
+                        with open(fb_path, "r", encoding="utf-8") as fh:
+                            fb = json.load(fh) or {}
+                        saved = fb.get(fpath)
+                        if saved and int(saved.get("position") or 0) > 60:
+                            self.seekTime(float(saved["position"]))
+                except Exception:
+                    pass
+
+        def onPlayBackPaused(self):  # noqa: N802
+            self._capture_now()
+            self._flush_resume(ended=False)
+
+        def onPlayBackStopped(self):  # noqa: N802
+            self._flush_resume(ended=False)
+            self.active = {}
+
+        def onPlayBackEnded(self):  # noqa: N802
+            self._flush_resume(ended=True)
+            try:
+                import recs
+                threading.Thread(target=recs.rebuild, daemon=True).start()
+            except Exception:
+                pass
+
+    player_tracker = PlaybackResumeTracker()
+
+    def rebuild_basedon():
+        import smart_scanner
+        import recs
+        smart_scanner.build_index(force=False)
+        recs.rebuild()
+
     quitting = {"v": False}
+    STATE_HOME_ROW = {"was_modal": False, "cid": 0, "slot": 0, "pos": 0}
     monitor = LibraryWatch()
 
     import foryou
@@ -154,6 +309,7 @@ def run():
     slow = [                                        # network work: in the worker thread
         Job("sport", 30, 15, sport, lambda: cond("Pvr.HasTVChannels")),
         Job("for you", 60, 20, foryou.update, lambda: not cond("Skin.HasSetting(masterwork.fy.off)")),
+        Job("based on recs", 3 * 3600, 12, rebuild_basedon),
 
         Job("youtube fix", 3 * 3600, 25, youtube_fix, lambda: cond("System.HasAddon(plugin.video.youtube)")),   # trailers stopped at ~1:05 (ytfix.py)
         Job("update", 6 * 3600, 90, updater.check, lambda: not cond("Skin.HasSetting(masterwork.update.off)")),
@@ -517,6 +673,33 @@ def run():
                 logo_cropper.tick()
             except Exception as error:  # noqa: BLE001
                 log(f"logocrop: {error}")
+            try:
+                if cond("Window.IsActive(home)"):
+                    _modal_now = cond("System.HasActiveModalDialog")
+                    _fid_now = xbmc.getInfoLabel("System.CurrentControlID") or ""
+                    if not _modal_now and _fid_now.isdigit() and (8101 <= int(_fid_now) <= 8115 or 8201 <= int(_fid_now) <= 8215):
+                        _cur_cid = int(_fid_now)
+                        _cur_slot = _cur_cid % 100
+                        _cur_item = xbmc.getInfoLabel(f"Container({_cur_cid}).CurrentItem") or "1"
+                        STATE_HOME_ROW["cid"] = _cur_cid
+                        STATE_HOME_ROW["slot"] = _cur_slot
+                        STATE_HOME_ROW["pos"] = max(0, int(_cur_item) - 1) if _cur_item.isdigit() else 0
+                    if STATE_HOME_ROW["was_modal"] and not _modal_now and STATE_HOME_ROW["cid"] > 0:
+                        _target_cid = STATE_HOME_ROW["cid"]
+                        _target_slot = STATE_HOME_ROW["slot"]
+                        _target_pos = STATE_HOME_ROW["pos"]
+                        _vis_before = 0
+                        for _s in range(1, _target_slot):
+                            if cond(f"Control.IsVisible({8100 + _s}) | Control.IsVisible({8200 + _s})"):
+                                _vis_before += 1
+                        _gl = "9101" if cond("Control.IsVisible(9101)") else "9100"
+                        xbmc.executebuiltin(f"SetFocus({_gl})")
+                        if _vis_before > 0:
+                            xbmc.executebuiltin(f"Control.Move({_gl},{_vis_before})")
+                        xbmc.executebuiltin(f"SetFocus({_target_cid},{_target_pos},absolute)")
+                    STATE_HOME_ROW["was_modal"] = _modal_now
+            except Exception as error:  # noqa: BLE001
+                log(f"home row restore: {error}")
             # nobody pressed a button for half a minute: look around less often (small boxes)
             pause = 0.25 if fast else (2.5 if cond("System.IdleTime(30)") else 1)
             if monitor.waitForAbort(pause) or quitting["v"]:
@@ -529,5 +712,56 @@ def run():
     log("stopped")
 
 
+
+class working_overlay:
+    """Context manager showing modal input-blocking Custom_1121_WorkingOverlay.xml while long work runs."""
+    def __init__(self, text="Working…"):
+        self.text = text
+
+    def __enter__(self):
+        HOME.setProperty("masterwork.working.text", self.text)
+        xbmc.executebuiltin("ActivateWindow(1121)")
+        return self
+
+    def __exit__(self, *_exc):
+        xbmc.executebuiltin("Dialog.Close(1121,true)")
+        HOME.clearProperty("masterwork.working.text")
+        return False
+
+
+def restore_home_row():
+    """Immediately scroll Home vertical grouplist (9100/9101) back to Window(home).Property(masterwork.row)."""
+    xbmc.sleep(30)
+    if not cond("Window.IsActive(home)") or cond("System.HasActiveModalDialog"):
+        return
+    row_str = (HOME.getProperty("masterwork.row") or "").strip()
+    if not row_str.isdigit():
+        return
+    target_cid = int(row_str)
+    if not (8101 <= target_cid <= 8115 or 8201 <= target_cid <= 8215 or 8301 <= target_cid <= 8315 or 8401 <= target_cid <= 8415):
+        return
+    slot = target_cid % 100
+    cur_item = xbmc.getInfoLabel(f"Container({target_cid}).CurrentItem") or "1"
+    pos = max(0, int(cur_item) - 1) if cur_item.isdigit() else 0
+
+    first_cid = 0
+    vis_steps = 0
+    for s in range(1, 16):
+        cands = (8300 + s, 8400 + s) if cond("String.IsEqual(Window(Home).Property(masterwork.screen.portrait),true)") else (8100 + s, 8200 + s)
+        vis_c = next((c for c in cands if cond(f"Control.IsVisible({c})")), 0)
+        if vis_c:
+            if first_cid == 0:
+                first_cid = vis_c
+            if s < slot:
+                vis_steps += 1
+    if first_cid and vis_steps > 0:
+        xbmc.executebuiltin(f"SetFocus({first_cid},0,absolute)")
+        for _ in range(vis_steps):
+            xbmc.executebuiltin("Action(Down)")
+    xbmc.executebuiltin(f"SetFocus({target_cid},{pos},absolute)")
+
 if __name__ == "__main__":
-    run()
+    if len(sys.argv) > 1 and sys.argv[1] == "restorerow":
+        restore_home_row()
+    else:
+        run()

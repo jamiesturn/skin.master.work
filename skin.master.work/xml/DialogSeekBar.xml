@@ -4,6 +4,8 @@
     <animation effect="fade" start="0" end="100" time="200">WindowOpen</animation>
     <animation effect="fade" start="100" end="0" time="300">WindowClose</animation>
     <controls>
+        <control type="group">
+            <visible>String.IsEmpty(Window(home).Property(masterwork.screenshotmode))</visible>
         <control type="image">
             <left>0</left>
             <top>560</top>
@@ -51,7 +53,7 @@
                 <right>0</right>
                 <height>6</height>
                 <info>Player.ProgressCache</info>
-                <texturebg border="3" colordiffuse="26FFFFFF">pill6.png</texturebg>
+                <texturebg border="3" colordiffuse="glass_strong">pill6.png</texturebg>
                 <midtexture border="3" colordiffuse="40FFFFFF">pill6.png</midtexture>
             </control>
             <control type="progress">
@@ -226,6 +228,7 @@
                 </control>
                 </control>
             </control>
+        </control>
         </control>
     </controls>
 </window>

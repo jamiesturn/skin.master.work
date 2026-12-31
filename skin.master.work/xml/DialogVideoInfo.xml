@@ -18,6 +18,9 @@
     <onload>SetProperty(masterwork.page.dbid,$INFO[ListItem.DBID],home)</onload>
     <onload>SetProperty(masterwork.page.dbtype,$INFO[ListItem.DBType],home)</onload>
     <onload>RunScript(special://skin/scripts/info.py,load)</onload>
+    <onunload condition="Window.IsActive(home) + !String.IsEmpty(Window(home).Property(masterwork.row))">SetFocus($INFO[Window(home).Property(masterwork.row)])</onunload>
+    <onunload condition="Window.IsActive(home) + !String.IsEmpty(Window(home).Property(masterwork.row))">Action(Down)</onunload>
+    <onunload condition="Window.IsActive(home) + !String.IsEmpty(Window(home).Property(masterwork.row))">Action(Up)</onunload>
     <controls>
         <include content="Backdrop">
             <param name="fanart">$VAR[ItemFanart]</param>
@@ -113,8 +116,8 @@
                         <top>8</top>
                         <right>0</right>
                         <height>136</height>
-                        <control type="image"><left>0</left><top>0</top><width>840</width><height>140</height><aspectratio align="left" aligny="bottom">keep</aspectratio><texture background="true">$VAR[ItemLogo]</texture></control>
-                        <control type="label"><left>0</left><top>0</top><right>0</right><height>96</height><font>s56_title</font><textcolor>FFFFFFFF</textcolor><label>$VAR[ItemTitle]</label><visible>String.IsEmpty(ListItem.Art(clearlogo)) + String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible></control>
+                        <control type="image"><left>0</left><top>0</top><right>0</right><height>140</height><aspectratio align="left" aligny="bottom">keep</aspectratio><texture background="true">$VAR[ItemLogo]</texture></control>
+                        <control type="label"><left>0</left><top>0</top><right>0</right><height>96</height><font>s56_title</font><textcolor>FFFFFFFF</textcolor><scroll>true</scroll><label>$VAR[ItemTitle]</label><visible>String.IsEmpty(ListItem.Art(clearlogo)) + String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible></control>
                     </control>
                     <control type="label"><top>14</top><right>0</right><height>40</height><font>s56_ept</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Title]</label><visible>String.IsEqual(ListItem.DBType,episode)</visible></control>
                     <control type="grouplist">
@@ -317,14 +320,14 @@
                         <label>$VAR[MasterWorkInfoWatched]</label>
                         <onclick>RunScript(special://skin/scripts/info.py,watched)</onclick>
                         <!-- with a Trakt login, or for an add-on item: Fen Light and its clones (Red Light) mark it themselves -->
-                        <visible>[!String.IsEmpty(ListItem.Property(trakt_id)) | !String.IsEmpty(ListItem.UniqueID(tmdb)) | !String.IsEmpty(ListItem.UniqueID(imdb)) | !String.IsEmpty(ListItem.Property(tmdb_id))] + [String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.IsEmpty(ListItem.UniqueID(tmdb))]]]</visible>
+                        <visible>[!String.IsEmpty(ListItem.Property(trakt_id)) | !String.IsEmpty(ListItem.UniqueID(tmdb)) | !String.IsEmpty(ListItem.UniqueID(imdb)) | !String.IsEmpty(ListItem.Property(tmdb_id))] + [String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.IsEmpty(ListItem.UniqueID(tmdb))]]</visible>
                     </control>
                     <!-- agenda bell button removed — agenda.py deleted -->
                     <control type="button" id="14">
                         <width>auto</width>
                         <height>72</height>
                         <font>s56_btn</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF0B1119</focusedcolor><textoffsetx>30</textoffsetx><texturefocus border="32" colordiffuse="FFFFFFFF">pill64.png</texturefocus><texturenofocus border="32" colordiffuse="1AFFFFFF">pill64.png</texturenofocus>
-                        <label>$LOCALIZE[40000]</label>
+                        <label>Versions &amp; Extras</label>
                         <visible>ListItem.HasVideoVersions</visible>
                     </control>
                     <control type="button" id="9017">
@@ -335,14 +338,25 @@
                         <onclick>RunScript(special://skin/scripts/info.py,editions)</onclick>
                         <visible>!ListItem.HasVideoVersions + String.IsEqual(Window(home).Property(masterwork.info.hasversions),1)</visible>
                     </control>
-                    <!-- More: every option of the video add-on for this title in one menu (also for titles of other add-ons) -->
+                    <!-- Mark as watched / unwatched (updates local Kodi library + Based On rows immediately) -->
                     <control type="button" id="25">
                         <width>auto</width>
                         <height>72</height>
                         <font>s56_btn</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF0B1119</focusedcolor><textoffsetx>30</textoffsetx><texturefocus border="32" colordiffuse="FFFFFFFF">pill64.png</texturefocus><texturenofocus border="32" colordiffuse="1AFFFFFF">pill64.png</texturenofocus>
-                        <label>•••  $LOCALIZE[31837]</label>
-                        <onclick>RunScript(special://skin/scripts/info.py,lvmenu)</onclick>
-                        <visible>[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [!String.IsEmpty(ListItem.UniqueID(tmdb)) | !String.IsEmpty(ListItem.Property(tmdb_id)) | !String.IsEmpty(ListItem.DBID)]</visible>
+                        <label>$VAR[MasterWorkInfoWatched]</label>
+                        <onclick>RunScript(special://skin/scripts/info.py,watched)</onclick>
+                        <visible>!String.IsEmpty(ListItem.DBID) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode)]</visible>
+                    </control>
+                                        <!-- Sets: open Kodi movie set view (or focus collection row) -->
+                    <control type="button" id="9018">
+                        <width>auto</width>
+                        <height>72</height>
+                        <font>s56_btn</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF0B1119</focusedcolor><textoffsetx>30</textoffsetx><texturefocus border="32" colordiffuse="focus">pill64.png</texturefocus><texturenofocus border="32" colordiffuse="glass">pill64.png</texturenofocus>
+                        <label>$LOCALIZE[20457]</label>
+                        <onclick condition="!String.IsEmpty(ListItem.SetID)">Dialog.Close(movieinformation,true)</onclick>
+                        <onclick condition="!String.IsEmpty(ListItem.SetID)">ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetID]/,return)</onclick>
+                        <onclick condition="String.IsEmpty(ListItem.SetID)">SetFocus(5200)</onclick>
+                        <visible>!String.IsEmpty(ListItem.SetID) | !String.IsEmpty(ListItem.Set)</visible>
                     </control>
                     <!-- Options: edit title / sort title, choose art, remove from library (Kodi's Manage menu) -->
                     <control type="button" id="24">
@@ -441,8 +455,8 @@
                         <top>8</top>
                         <right>0</right>
                         <height>136</height>
-                        <control type="image"><left>0</left><top>0</top><width>760</width><height>136</height><aspectratio align="left" aligny="bottom">keep</aspectratio><texture background="true">$VAR[ItemLogo]</texture></control>
-                        <control type="label"><left>0</left><top>0</top><right>0</right><height>96</height><font>s56_title</font><textcolor>FFFFFFFF</textcolor><label>$VAR[ItemTitle]</label><visible>String.IsEmpty(ListItem.Art(clearlogo)) + String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible></control>
+                        <control type="image"><left>0</left><top>0</top><right>0</right><height>136</height><aspectratio align="left" aligny="bottom">keep</aspectratio><texture background="true">$VAR[ItemLogo]</texture></control>
+                        <control type="label"><left>0</left><top>0</top><right>0</right><height>96</height><font>s56_title</font><textcolor>FFFFFFFF</textcolor><scroll>true</scroll><label>$VAR[ItemTitle]</label><visible>String.IsEmpty(ListItem.Art(clearlogo)) + String.IsEmpty(ListItem.Art(tvshow.clearlogo))</visible></control>
                     </control>
                     <control type="label"><top>14</top><right>0</right><height>40</height><font>s56_ept</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Title]</label><visible>String.IsEqual(ListItem.DBType,episode)</visible></control>
                     <control type="grouplist">
@@ -643,14 +657,14 @@
                         <label>$VAR[MasterWorkInfoWatched]</label>
                         <onclick>RunScript(special://skin/scripts/info.py,watched)</onclick>
                         <!-- with a Trakt login, or for an add-on item: Fen Light and its clones (Red Light) mark it themselves -->
-                        <visible>[!String.IsEmpty(ListItem.Property(trakt_id)) | !String.IsEmpty(ListItem.UniqueID(tmdb)) | !String.IsEmpty(ListItem.UniqueID(imdb)) | !String.IsEmpty(ListItem.Property(tmdb_id))] + [String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.IsEmpty(ListItem.UniqueID(tmdb))]]]</visible>
+                        <visible>[!String.IsEmpty(ListItem.Property(trakt_id)) | !String.IsEmpty(ListItem.UniqueID(tmdb)) | !String.IsEmpty(ListItem.UniqueID(imdb)) | !String.IsEmpty(ListItem.Property(tmdb_id))] + [String.StartsWith(ListItem.FileNameAndPath,plugin://) + !String.IsEmpty(ListItem.UniqueID(tmdb))]]</visible>
                     </control>
                     <!-- agenda bell button removed — agenda.py deleted -->
                     <control type="button" id="14">
                         <width>auto</width>
                         <height>72</height>
                         <font>s56_btn</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF0B1119</focusedcolor><textoffsetx>30</textoffsetx><texturefocus border="32" colordiffuse="FFFFFFFF">pill64.png</texturefocus><texturenofocus border="32" colordiffuse="1AFFFFFF">pill64.png</texturenofocus>
-                        <label>$LOCALIZE[40000]</label>
+                        <label>Versions &amp; Extras</label>
                         <visible>ListItem.HasVideoVersions</visible>
                     </control>
                     <control type="button" id="9017">
@@ -661,14 +675,25 @@
                         <onclick>RunScript(special://skin/scripts/info.py,editions)</onclick>
                         <visible>!ListItem.HasVideoVersions + String.IsEqual(Window(home).Property(masterwork.info.hasversions),1)</visible>
                     </control>
-                    <!-- More: every option of the video add-on for this title in one menu (also for titles of other add-ons) -->
+                    <!-- Mark as watched / unwatched (updates local Kodi library + Based On rows immediately) -->
                     <control type="button" id="25">
                         <width>auto</width>
                         <height>72</height>
                         <font>s56_btn</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF0B1119</focusedcolor><textoffsetx>30</textoffsetx><texturefocus border="32" colordiffuse="FFFFFFFF">pill64.png</texturefocus><texturenofocus border="32" colordiffuse="1AFFFFFF">pill64.png</texturenofocus>
-                        <label>•••  $LOCALIZE[31837]</label>
-                        <onclick>RunScript(special://skin/scripts/info.py,lvmenu)</onclick>
-                        <visible>[String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)] + [!String.IsEmpty(ListItem.UniqueID(tmdb)) | !String.IsEmpty(ListItem.Property(tmdb_id)) | !String.IsEmpty(ListItem.DBID)]</visible>
+                        <label>$VAR[MasterWorkInfoWatched]</label>
+                        <onclick>RunScript(special://skin/scripts/info.py,watched)</onclick>
+                        <visible>!String.IsEmpty(ListItem.DBID) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode)]</visible>
+                    </control>
+                                        <!-- Sets: open Kodi movie set view (or focus collection row) -->
+                    <control type="button" id="9018">
+                        <width>auto</width>
+                        <height>72</height>
+                        <font>s56_btn</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF0B1119</focusedcolor><textoffsetx>30</textoffsetx><texturefocus border="32" colordiffuse="focus">pill64.png</texturefocus><texturenofocus border="32" colordiffuse="glass">pill64.png</texturenofocus>
+                        <label>$LOCALIZE[20457]</label>
+                        <onclick condition="!String.IsEmpty(ListItem.SetID)">Dialog.Close(movieinformation,true)</onclick>
+                        <onclick condition="!String.IsEmpty(ListItem.SetID)">ActivateWindow(Videos,videodb://movies/sets/$INFO[ListItem.SetID]/,return)</onclick>
+                        <onclick condition="String.IsEmpty(ListItem.SetID)">SetFocus(5200)</onclick>
+                        <visible>!String.IsEmpty(ListItem.SetID) | !String.IsEmpty(ListItem.Set)</visible>
                     </control>
                     <!-- Options: edit title / sort title, choose art, remove from library (Kodi's Manage menu) -->
                     <control type="button" id="24">
@@ -1074,10 +1099,10 @@
                         <include content="Spinner"><param name="size">32</param></include>
                     </control>
                 <control type="fixedlist" id="5100">
-                    <left>-28</left>
+                    <left>12</left>
                     <top>64</top>
                     <right>0</right>
-                    <height>335</height>
+                    <height>380</height>
                     <orientation>horizontal</orientation>
                     <focusposition>0</focusposition>
                     <preloaditems>2</preloaditems>
@@ -1091,92 +1116,90 @@
                     <onclick condition="!String.IsEqual(Container(5100).ListItem.DBType,tvshow)">SetProperty(masterwork.open.type,movie,home)</onclick>
                     <onclick>SetProperty(masterwork.open.trakt,$INFO[Container(5100).ListItem.Property(trakt_id)],home)</onclick>
                     <onclick>RunScript(special://skin/scripts/info.py,open,related)</onclick>
-                    <itemlayout width="428" height="335">
-                    <control type="group">
-                        <left>40</left>
-                        <top>16</top>
-                        <control type="image">
-                            <left>0</left>
-                            <top>0</top>
-                            <width>400</width>
-                            <height>225</height>
-                            <texture diffuse="mask_landscape.png">default_landscape.png</texture>
+                    <itemlayout width="236" height="380">
+                        <control type="group">
+                            <left>12</left>
+                            <top>10</top>
+                            <control type="image">
+                                <width>206</width>
+                                <height>300</height>
+                                <texture diffuse="pst51_mask.png">white.png</texture>
+                                <colordiffuse>1AFFFFFF</colordiffuse>
+                            </control>
+                            <control type="image">
+                                <width>206</width>
+                                <height>300</height>
+                                <aspectratio scalediffuse="false">scale</aspectratio>
+                                <texture diffuse="pst51_mask.png" fallback="DefaultVideo.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+                            </control>
+                            <control type="label">
+                                <left>0</left>
+                                <top>310</top>
+                                <width>206</width>
+                                <height>32</height>
+                                <font>font12</font>
+                                <textcolor>text2</textcolor>
+                                <selectedcolor>text2</selectedcolor>
+                                <scroll>false</scroll>
+                                <label>$INFO[ListItem.Label]</label>
+                            </control>
+                            <control type="label">
+                                <left>0</left>
+                                <top>340</top>
+                                <width>206</width>
+                                <height>26</height>
+                                <font>font10</font>
+                                <textcolor>text4</textcolor>
+                                <selectedcolor>text4</selectedcolor>
+                                <label>$INFO[ListItem.Year]</label>
+                            </control>
                         </control>
-                        <control type="image">
-                            <left>0</left>
-                            <top>0</top>
-                            <width>400</width>
-                            <height>225</height>
-                            <aspectratio scalediffuse="false">scale</aspectratio>
-                            <texture diffuse="mask_landscape.png" background="true">$VAR[ItemLandscape]</texture>
-                        </control>
-                    </control>
-                    <control type="label">
-                        <left>44</left>
-                        <top>255</top>
-                        <width>392</width>
-                        <height>36</height>
-                        <font>font12</font>
-                        <textcolor>text2</textcolor>
-                        <selectedcolor>text2</selectedcolor>
-                        <label>$INFO[ListItem.Label]</label>
-                    </control>
-                    <control type="label">
-                        <left>44</left>
-                        <top>289</top>
-                        <width>392</width>
-                        <height>30</height>
-                        <font>font10</font>
-                        <textcolor>text4</textcolor>
-                        <selectedcolor>text4</selectedcolor>
-                        <label>$INFO[ListItem.Year]</label>
-                    </control>
                     </itemlayout>
-                    <focusedlayout width="428" height="335">
-                    <control type="group">
-                        <left>40</left>
-                        <top>16</top>
-                        <width>400</width>
-                        <height>225</height>
-                        <animation effect="zoom" start="100" end="105" center="auto" time="200" tween="cubic" easing="out">Focus</animation>
-                        <animation effect="zoom" start="105" end="100" center="auto" time="160" tween="cubic" easing="out">UnFocus</animation>
-                        <control type="image">
-                            <left>0</left>
-                            <top>0</top>
-                            <width>400</width>
-                            <height>225</height>
-                            <texture diffuse="mask_landscape.png">default_landscape.png</texture>
+                    <focusedlayout width="236" height="380">
+                        <control type="group">
+                            <left>12</left>
+                            <top>10</top>
+                            <control type="group">
+                                <width>206</width>
+                                <height>300</height>
+                                <visible>Control.HasFocus(5100)</visible>
+                                <include>FocusedPosterRing</include>
+                                <include>FocusedPosterGradientOverlay</include>
+                            </control>
+                            <control type="image">
+                                <width>206</width>
+                                <height>300</height>
+                                <texture diffuse="pst51_mask.png">white.png</texture>
+                                <colordiffuse>1AFFFFFF</colordiffuse>
+                            </control>
+                            <control type="image">
+                                <width>206</width>
+                                <height>300</height>
+                                <aspectratio scalediffuse="false">scale</aspectratio>
+                                <texture diffuse="pst51_mask.png" fallback="DefaultVideo.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+                            </control>
+                            <control type="label">
+                                <left>0</left>
+                                <top>310</top>
+                                <width>206</width>
+                                <height>32</height>
+                                <font>font12_bold</font>
+                                <textcolor>text</textcolor>
+                                <selectedcolor>text</selectedcolor>
+                                <scroll>true</scroll>
+                                <label>$INFO[ListItem.Label]</label>
+                            </control>
+                            <control type="label">
+                                <left>0</left>
+                                <top>340</top>
+                                <width>206</width>
+                                <height>26</height>
+                                <font>font10</font>
+                                <textcolor>text4</textcolor>
+                                <selectedcolor>text4</selectedcolor>
+                                <label>$INFO[ListItem.Year]</label>
+                            </control>
                         </control>
-                        <control type="image">
-                            <left>0</left>
-                            <top>0</top>
-                            <width>400</width>
-                            <height>225</height>
-                            <aspectratio scalediffuse="false">scale</aspectratio>
-                            <texture diffuse="mask_landscape.png" background="true">$VAR[ItemLandscape]</texture>
-                        </control>
-                        <control type="group"><visible>Control.HasFocus(5100)</visible><include content="FocusedLandRing"><param name="id" value="5100"/></include><include content="FocusedLandGradientOverlay"><param name="id" value="5100"/></include></control>
-                    </control>
-                    <control type="label">
-                        <left>44</left>
-                        <top>255</top>
-                        <width>392</width>
-                        <height>36</height>
-                        <font>font12_bold</font>
-                        <textcolor>text</textcolor>
-                        <selectedcolor>text</selectedcolor>
-                        <label>$INFO[ListItem.Label]</label>
-                    </control>
-                    <control type="label">
-                        <left>44</left>
-                        <top>289</top>
-                        <width>392</width>
-                        <height>30</height>
-                        <font>font10</font>
-                        <textcolor>text4</textcolor>
-                        <selectedcolor>text4</selectedcolor>
-                        <label>$INFO[ListItem.Year]</label>
-                    </control>
                     </focusedlayout>
                     <content target="videos" limit="20" browse="never">$VAR[MasterWorkInfoRelated]</content>
                 </control>

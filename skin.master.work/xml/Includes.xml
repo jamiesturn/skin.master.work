@@ -314,148 +314,148 @@
             <control type="group">
                 <visible>System.Date(12-06,12-27) + !Skin.HasSetting(masterwork.lite)</visible>
             <control type="image">
-                <left>703</left>
+                <left>36.6%</left>
                 <top>-40</top>
                 <width>14</width>
                 <height>14</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>66FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="-102,1160" time="12234" delay="791" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="-102,2000" time="12234" delay="791" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>232</left>
+                <left>12.1%</left>
                 <top>-40</top>
                 <width>21</width>
                 <height>21</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>66FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="112,1160" time="13774" delay="950" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="112,2000" time="13774" delay="950" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>479</left>
+                <left>24.9%</left>
                 <top>-40</top>
                 <width>11</width>
                 <height>11</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>B3FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="-13,1160" time="9704" delay="7104" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="-13,2000" time="9704" delay="7104" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>532</left>
+                <left>27.7%</left>
                 <top>-40</top>
                 <width>12</width>
                 <height>12</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>66FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="-105,1160" time="13514" delay="6955" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="-105,2000" time="13514" delay="6955" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>293</left>
+                <left>15.3%</left>
                 <top>-40</top>
                 <width>17</width>
                 <height>17</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>66FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="27,1160" time="14166" delay="1013" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="27,2000" time="14166" delay="1013" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>852</left>
+                <left>44.4%</left>
                 <top>-40</top>
                 <width>11</width>
                 <height>11</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>B3FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="22,1160" time="10811" delay="763" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="22,2000" time="10811" delay="763" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>633</left>
+                <left>33.0%</left>
                 <top>-40</top>
                 <width>23</width>
                 <height>23</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>66FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="-90,1160" time="10181" delay="8858" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="-90,2000" time="10181" delay="8858" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>671</left>
+                <left>34.9%</left>
                 <top>-40</top>
                 <width>15</width>
                 <height>15</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>B3FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="-25,1160" time="9844" delay="3078" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="-25,2000" time="9844" delay="3078" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>1161</left>
+                <left>60.5%</left>
                 <top>-40</top>
                 <width>12</width>
                 <height>12</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>B3FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="38,1160" time="13623" delay="976" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="38,2000" time="13623" delay="976" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>1056</left>
+                <left>55.0%</left>
                 <top>-40</top>
                 <width>23</width>
                 <height>23</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>66FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="-1,1160" time="15367" delay="5146" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="-1,2000" time="15367" delay="5146" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>968</left>
+                <left>50.4%</left>
                 <top>-40</top>
                 <width>21</width>
                 <height>21</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>B3FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="83,1160" time="11455" delay="4070" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="83,2000" time="11455" delay="4070" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>1471</left>
+                <left>76.6%</left>
                 <top>-40</top>
                 <width>17</width>
                 <height>17</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>80FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="14,1160" time="9670" delay="4919" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="14,2000" time="9670" delay="4919" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>1832</left>
+                <left>95.4%</left>
                 <top>-40</top>
                 <width>20</width>
                 <height>20</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>66FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="-47,1160" time="14975" delay="7353" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="-47,2000" time="14975" delay="7353" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>189</left>
+                <left>9.8%</left>
                 <top>-40</top>
                 <width>13</width>
                 <height>13</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>80FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="-78,1160" time="13193" delay="6850" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="-78,2000" time="13193" delay="6850" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>351</left>
+                <left>18.3%</left>
                 <top>-40</top>
                 <width>25</width>
                 <height>25</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>B3FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="51,1160" time="12454" delay="642" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="51,2000" time="12454" delay="642" loop="true" condition="true">Conditional</animation>
             </control>
             <control type="image">
-                <left>1605</left>
+                <left>83.6%</left>
                 <top>-40</top>
                 <width>20</width>
                 <height>20</height>
                 <texture>season/flake.png</texture>
                 <colordiffuse>80FFFFFF</colordiffuse>
-                <animation effect="slide" start="0,0" end="32,1160" time="11786" delay="5737" loop="true" condition="true">Conditional</animation>
+                <animation effect="slide" start="0,0" end="32,2000" time="11786" delay="5737" loop="true" condition="true">Conditional</animation>
             </control>
             </control>
         </control>

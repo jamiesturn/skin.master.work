@@ -39,13 +39,14 @@
                         <onup>$PARAM[onup]</onup>
             <ondown>$PARAM[ondown]</ondown>
             <onleft>9090</onleft>
+            <onright>9092</onright>
             <onback condition="Integer.IsGreater(Container($PARAM[id]).CurrentItem,1)">SetFocus($PARAM[id],0,absolute)</onback>
             <onback condition="!Integer.IsGreater(Container($PARAM[id]).CurrentItem,1) + !String.IsEmpty(Window(home).Property(masterwork.toprow)) + !String.IsEqual(Window(home).Property(masterwork.toprow),$PARAM[id])">SetFocus($INFO[Window(home).Property(masterwork.toprow)])</onback>
             <onback condition="!Integer.IsGreater(Container($PARAM[id]).CurrentItem,1) + [String.IsEmpty(Window(home).Property(masterwork.toprow)) | String.IsEqual(Window(home).Property(masterwork.toprow),$PARAM[id])]">SetFocus(9000)</onback>
             <onback condition="!Integer.IsGreater(Container($PARAM[id]).CurrentItem,1) + $EXP[MasterWorkBarRight]">SetFocus(9001)</onback>
             <onback condition="!Integer.IsGreater(Container($PARAM[id]).CurrentItem,1) + $EXP[MasterWorkBarBottom]">SetFocus(9002)</onback>
             <onback condition="!Integer.IsGreater(Container($PARAM[id]).CurrentItem,1) + $EXP[MasterWorkBarTop]">SetFocus(9003)</onback>
-            <onfocus>SetProperty(masterwork.row,$PARAM[id],home)</onfocus><onfocus>$PARAM[onfocus_scroll]</onfocus><onfocus>SetProperty(masterwork.load.2,1,home)</onfocus><onfocus>SetProperty(masterwork.load.3,1,home)</onfocus>
+            <onfocus>SetProperty(masterwork.row,$PARAM[id],home)</onfocus><onfocus>Control.Move(9101,0)</onfocus><onfocus>$PARAM[onfocus_scroll]</onfocus><onfocus>SetProperty(masterwork.load.2,1,home)</onfocus><onfocus>SetProperty(masterwork.load.3,1,home)</onfocus>
             <itemlayout width="248" height="370">
                 <control type="group">
                     <animation effect="fade" start="100" end="45" time="220" condition="Skin.HasSetting(masterwork.focus.calm) + Control.HasFocus($PARAM[id])">Conditional</animation>
@@ -518,7 +519,7 @@
             <onback condition="!Integer.IsGreater(Container(8101).CurrentItem,1) + $EXP[MasterWorkBarRight]">SetFocus(9001)</onback>
             <onback condition="!Integer.IsGreater(Container(8101).CurrentItem,1) + $EXP[MasterWorkBarBottom]">SetFocus(9002)</onback>
             <onback condition="!Integer.IsGreater(Container(8101).CurrentItem,1) + $EXP[MasterWorkBarTop]">SetFocus(9003)</onback>
-            <onfocus>SetProperty(masterwork.row,$PARAM[id],home)</onfocus><onfocus>$PARAM[onfocus_scroll]</onfocus>
+            <onfocus>SetProperty(masterwork.row,$PARAM[id],home)</onfocus><onfocus>Control.Move(9101,0)</onfocus><onfocus>$PARAM[onfocus_scroll]</onfocus>
             <onfocus>SetProperty(masterwork.load.2,1,home)</onfocus>
             <onfocus>SetProperty(masterwork.load.3,1,home)</onfocus>
             <itemlayout width="584" height="368">

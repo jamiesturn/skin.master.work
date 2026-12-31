@@ -96,6 +96,8 @@ def fetch(src):
                 log(f"{src[:80]}: {res['error'].get('message', '')}")
                 return None
             files = [f for f in ((res.get("result") or {}).get("files") or []) if f.get("label") != ".."]
+            if "basedonwatched" in src.lower():
+                files = [f for f in files if int(f.get("playcount") or 0) <= 0]
             if files or media == "files":
                 return files
             break

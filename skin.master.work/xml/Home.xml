@@ -10,7 +10,6 @@
     <onload condition="!String.IsEmpty(Window(home).Property(masterwork.started)) + [[Skin.HasSetting(masterwork.lite) + String.IsEmpty(Skin.String(masterwork.lite.built))] | [!Skin.HasSetting(masterwork.lite) + !String.IsEmpty(Skin.String(masterwork.lite.built))]]">RunScript(special://skin/scripts/settings.py,litebuild)</onload>
     <onload condition="Skin.HasSetting(masterwork.trailer.test)">Skin.Reset(masterwork.trailer.test)</onload>   <!-- old test switch, no longer in Skin settings -->
     <!-- 1.31.58: bigger posters without the names under them (once; switch back in Skin settings) -->
-    <onload condition="String.IsEmpty(Skin.String(masterwork.posters.big))">Skin.SetBool(masterwork.posterlabels.hide)</onload>
     <onload condition="String.IsEmpty(Skin.String(masterwork.posters.big))">Skin.SetString(masterwork.posters.big,1)</onload>
     <!-- the one-time jobs of a new installation run one after the other in startup.py; this one stays for a video
          add-on installed later -->

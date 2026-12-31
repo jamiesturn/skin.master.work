@@ -112,7 +112,12 @@ def test():
 
 # ----------------------------------------------------------------------------- safe log
 def secrets():
-    return set()
+    known = set()
+    for sk in ("masterwork.key.tmdb", "masterwork.key.omdb", "masterwork.key.mdblist"):
+        val = (xbmc.getInfoLabel(f"Skin.String({sk})") or "").strip()
+        if len(val) >= 6:
+            known.add(val)
+    return known
 
 
 def scrub(text, known):

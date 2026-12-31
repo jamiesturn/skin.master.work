@@ -164,26 +164,34 @@ def _tier_groups(scored, items_lookup):
     return ordered
 
 
-def _write_playlist(filepath, item_ids, item_type):
-    """Write an XSP playlist file from a list of item IDs."""
-    xml_header = '<?xml version="1.0" encoding="UTF-8"?>\n'
+def _write_playlist(filepath, titles, item_type):
+    """Write a valid Kodi XSP smart playlist filtering by title + unwatched (playcount=0)."""
+    import html
+    xml_header = '<?xml version="1.0" encoding="UTF-8"?>'
     type_attr = "movies" if item_type == "movie" else "tvshows"
+    clean_titles = []
+    seen = set()
+    for t in titles:
+        s = (t or "").strip()
+        if s and s not in seen:
+            seen.add(s)
+            clean_titles.append(html.escape(s))
 
     lines = [
         xml_header,
         '<smartplaylist type="{}">'.format(type_attr),
-        '    <name>Recommended {}</name>'.format(item_type.title() + "s"),
+        '    <name>Based on what you watched</name>',
+        '    <match>all</match>',
         '    <rules>',
+        '        <rule field="playcount" operator="lessthan">',
+        '            <value>1</value>',
+        '        </rule>',
     ]
 
-    if item_ids:
-        lines.append('        <rule field="{}id" operator="is">'.format(item_type))
-        lines.append('            <value>{}</value>'.format(item_ids[0]))
-        lines.append('        </rule>')
-    else:
-        lines.append('        <!-- No recommendations available -->')
-        lines.append('        <rule field="playcount" operator="is">')
-        lines.append('            <value>0</value>')
+    if clean_titles:
+        lines.append('        <rule field="title" operator="in">')
+        for title_val in clean_titles[:150]:
+            lines.append('            <value>{}</value>'.format(title_val))
         lines.append('        </rule>')
 
     lines.extend([
@@ -366,8 +374,8 @@ def rebuild_composers():
             '<smartplaylist type="movies">',
             '    <name>Composer: {}</name>'.format(playlist_name),
             '    <rules>',
-            '        <rule field="title" operator="is">',
-            '            <value>{}</value>'.format(titles[0]),
+            '        <rule field="title" operator="in">',
+            *[f'            <value>{_t}</value>' for _t in titles],
             '        </rule>',
             '    </rules>',
             '    <order direction="descending">rating</order>',
@@ -379,48 +387,79 @@ def rebuild_composers():
 
 
 def rebuild():
-    """Main entry-point: rebuild recommendation playlists."""
+    """Main entry-point: rebuild Based-On recommendation XSP playlists using valid Kodi title rules."""
     os.makedirs(ADDON_DATA, exist_ok=True)
 
     # --- Movies ---
     movies = _get_movies()
+    movies_lookup = {m["movieid"]: m for m in movies}
     movie_last = _find_last_watched(movies)
     if movie_last:
-        movie_ids = [m["movieid"] for m in movies if m.get("playcount", 0) == 0]
-        movies_lookup = {m["movieid"]: m for m in movies}
         scored = _score_unwatched(movies, movie_last)
         ordered_ids = _tier_groups(scored, movies_lookup)
-        # Keep only IDs that are in the ordered list
-        valid_ids = [mid for mid in movie_ids if mid in scored]
+        valid_titles = [movies_lookup[mid].get("title", "") for mid in ordered_ids if mid in movies_lookup and movies_lookup[mid].get("playcount", 0) == 0]
+        try:
+            import smart_scanner
+            smart_hits = smart_scanner.similar_local("movie", dbid=movie_last.get("movieid", 0), limit=40, unwatched_only=True)
+            smart_titles = [h.get("title", "") for h in smart_hits if h.get("title")]
+            valid_titles = smart_titles + [t for t in valid_titles if t not in set(smart_titles)]
+        except Exception:
+            pass
     else:
-        valid_ids = [m["movieid"] for m in movies if m.get("playcount", 0) == 0]
+        valid_titles = [m.get("title", "") for m in movies if m.get("playcount", 0) == 0][:100]
 
     _write_playlist(
         os.path.join(ADDON_DATA, "basedonwatched_movies.xsp"),
-        valid_ids,
+        valid_titles,
         "movie"
     )
 
     # --- TV Shows ---
     tvshows = _get_tvshows()
+    tvs_lookup = {t["tvshowid"]: t for t in tvshows}
     tv_last = _find_last_watched(tvshows)
     if tv_last:
-        tv_ids = [t["tvshowid"] for t in tvshows if t.get("playcount", 0) == 0]
-        tvs_lookup = {t["tvshowid"]: t for t in tvshows}
         scored = _score_unwatched(tvshows, tv_last)
         ordered_ids = _tier_groups(scored, tvs_lookup)
-        valid_ids = [tid for tid in tv_ids if tid in scored]
+        valid_tv_titles = [tvs_lookup[tid].get("title", "") for tid in ordered_ids if tid in tvs_lookup and tvs_lookup[tid].get("playcount", 0) == 0]
+        try:
+            import smart_scanner
+            smart_hits = smart_scanner.similar_local("tvshow", dbid=tv_last.get("tvshowid", 0), limit=40, unwatched_only=True)
+            smart_titles = [h.get("title", "") for h in smart_hits if h.get("title")]
+            valid_tv_titles = smart_titles + [t for t in valid_tv_titles if t not in set(smart_titles)]
+        except Exception:
+            pass
     else:
-        valid_ids = [t["tvshowid"] for t in tvshows if t.get("playcount", 0) == 0]
+        valid_tv_titles = [t.get("title", "") for t in tvshows if t.get("playcount", 0) == 0][:100]
 
     _write_playlist(
         os.path.join(ADDON_DATA, "basedonwatched_tv.xsp"),
-        valid_ids,
+        valid_tv_titles,
         "tvshow"
     )
 
     # --- Composer Playlists ---
     rebuild_composers()
+
+    # Purge direct.py disk cache for Based On XSPs and signal immediate row refresh
+    import hashlib
+    direct_dir = os.path.join(ADDON_DATA, "direct")
+    for xsp_name in ("basedonwatched_movies.xsp", "basedonwatched_tv.xsp"):
+        xsp_uri = f"special://profile/addon_data/skin.master.work/{xsp_name}"
+        cfile = os.path.join(direct_dir, hashlib.md5(xsp_uri.encode("utf-8")).hexdigest() + ".json")
+        if os.path.isfile(cfile):
+            try:
+                os.remove(cfile)
+            except OSError:
+                pass
+    try:
+        import xbmc
+        import xbmcgui
+        home = xbmcgui.Window(10000)
+        home.setProperty("masterwork.priority_src", "special://profile/addon_data/skin.master.work/basedonwatched_movies.xsp")
+        home.setProperty("masterwork.rows.force", str(int(os.path.getmtime(os.path.join(ADDON_DATA, "basedonwatched_movies.xsp")))))
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

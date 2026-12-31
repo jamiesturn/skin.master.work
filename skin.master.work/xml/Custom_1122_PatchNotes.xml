@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog" id="1122">
+    <defaultcontrol always="true">10</defaultcontrol>
+    <include>Anim_SlideUp</include>
+    <controls>
+        <include>DialogDim</include>
+        <control type="group">
+            <centerleft>50%</centerleft>
+            <centertop>50%</centertop>
+            <width>1240</width>
+            <height>780</height>
+            <include content="GlassPanel">
+                <param name="left">0</param>
+                <param name="top">0</param>
+                <param name="width">1240</param>
+                <param name="height">780</param>
+            </include>
+            <control type="label" id="1">
+                <left>48</left>
+                <top>32</top>
+                <right>48</right>
+                <height>48</height>
+                <font>font27_title</font>
+                <textcolor>text</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <label>$LOCALIZE[31336]</label>
+            </control>
+            <control type="image">
+                <left>48</left>
+                <top>92</top>
+                <right>48</right>
+                <height>2</height>
+                <texture>white.png</texture>
+                <colordiffuse>hairline</colordiffuse>
+            </control>
+            <control type="textbox" id="5">
+                <left>48</left>
+                <top>112</top>
+                <right>72</right>
+                <bottom>124</bottom>
+                <font>font12</font>
+                <textcolor>text2</textcolor>
+                <align>left</align>
+                <label>$INFO[Window(home).Property(masterwork.patchnotes)]</label>
+                <pagecontrol>61</pagecontrol>
+            </control>
+            <control type="scrollbar" id="61">
+                <right>36</right>
+                <top>112</top>
+                <width>10</width>
+                <bottom>124</bottom>
+                <onleft>10</onleft>
+                <onright>10</onright>
+                <orientation>vertical</orientation>
+            </control>
+            <control type="button" id="10">
+                <centerleft>50%</centerleft>
+                <bottom>32</bottom>
+                <width>240</width>
+                <height>64</height>
+                <font>font12_bold</font>
+                <align>center</align>
+                <aligny>center</aligny>
+                <textcolor>text</textcolor>
+                <focusedcolor>on_focus</focusedcolor>
+                <texturefocus border="32" colordiffuse="focus">pill64.png</texturefocus>
+                <texturenofocus border="32" colordiffuse="glass">pill64.png</texturenofocus>
+                <label>$LOCALIZE[222]</label>
+                <onup>61</onup>
+                <onclick>Dialog.Close(1122,true)</onclick>
+            </control>
+        </control>
+    </controls>
+</window>

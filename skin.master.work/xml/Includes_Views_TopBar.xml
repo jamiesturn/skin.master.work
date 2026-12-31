@@ -64,4 +64,36 @@
             <visible>Control.IsVisible(50) | Control.IsVisible(55) | Control.IsVisible(73)</visible>
         </control>
     </include>
+    <include name="ViewBackButton">
+        <control type="button" id="9005">
+            <left>24</left>
+            <top>40</top>
+            <width>52</width>
+            <height>52</height>
+            <label/>
+            <texturefocus border="26" colordiffuse="focus">pill64.png</texturefocus>
+            <texturenofocus border="26" colordiffuse="glass">pill64.png</texturenofocus>
+            <onclick>Action(Back)</onclick>
+            <visible>Skin.HasSetting(masterwork.views.showback)</visible>
+            <include>Anim_Window</include>
+        </control>
+        <control type="image">
+            <left>36</left>
+            <top>52</top>
+            <width>28</width>
+            <height>28</height>
+            <texture colordiffuse="text">icons/arrow_left.png</texture>
+            <visible>Skin.HasSetting(masterwork.views.showback) + !Control.HasFocus(9005)</visible>
+            <include>Anim_Window</include>
+        </control>
+        <control type="image">
+            <left>36</left>
+            <top>52</top>
+            <width>28</width>
+            <height>28</height>
+            <texture colordiffuse="on_focus">icons/arrow_left.png</texture>
+            <visible>Skin.HasSetting(masterwork.views.showback) + Control.HasFocus(9005)</visible>
+            <include>Anim_Window</include>
+        </control>
+    </include>
 </includes>

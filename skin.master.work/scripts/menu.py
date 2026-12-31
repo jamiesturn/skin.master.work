@@ -208,6 +208,8 @@ WIDGETS_LIBRARY = [                               # the Kodi library (works with
     (("Random albums", "Willekeurige albums"), "musicdb://albums/?xsp=" + xsp("albums", order="random"), "poster"),
     (("Artists", "Artiesten"), "musicdb://artists/", "poster"),
     (("Video sources", "Videobronnen"), "sources://video/", "land"),
+    (("Based on what you watched · Movies", "Gebaseerd op wat je keek · Films"), "special://profile/addon_data/skin.master.work/basedonwatched_movies.xsp", "poster"),
+    (("Based on what you watched · Series", "Gebaseerd op wat je keek · Series"), "special://profile/addon_data/skin.master.work/basedonwatched_tv.xsp", "poster"),
 ]
 TL = "plugin://skin.master.work/?list="
 WIDGETS_TMDB = [                                    # 3.0.10: rows the skin makes itself from TMDB (scripts/plugin.py)
@@ -238,6 +240,9 @@ WIDGETS_OTHER = [
     (("Writers · Series", "Schrijvers · Series"), "plugin://skin.master.work/?list=writers&kind=tvshows", "poster"),
     (("Directors · Movies", "Regisseurs · Films"), "plugin://skin.master.work/?list=directors&kind=movies", "poster"),
     (("Directors · Series", "Regisseurs · Series"), "plugin://skin.master.work/?list=directors&kind=tvshows", "poster"),
+    (("Public Domain Movies (Internet Archive)", "Publiek domein films (Internet Archive)"), "plugin://skin.master.work/?list=public_domain&collection=feature_films", "poster"),
+    (("Classic Sci-Fi & Horror (Public Domain)", "Klassieke Sci-Fi & Horror (Publiek domein)"), "plugin://skin.master.work/?list=public_domain&collection=SciFi_Horror", "poster"),
+    (("Film Noir Classics (Public Domain)", "Film Noir Klassiekers (Publiek domein)"), "plugin://skin.master.work/?list=public_domain&collection=Film_Noir", "poster"),
 ]
 G = lambda en, nl: (en, nl)  # noqa: E731 - inline translation
 ACTION_GROUPS = [
@@ -433,7 +438,7 @@ def plain_tabs():
         # 7  Underrated & Hidden Gems (discover, TMDb check)
         _tmdb_widget(tr(("Underrated & Hidden Gems", "Ondergewaardeerd & Verborgen Schatten")), "plugin://skin.master.work/?list=tmdb&path=discover/tv?vote_average.lt=6.5&sort_by=vote_count.desc", "poster") if has_tmdb else None,
         # 8  We're Waiting… (dateadded ascending, poster)
-        {"label": tr(("We're Waiting…", "We're Waiting…")), "path": "videodb://tvshows/titles/?xsp=" + xsp("tvshows", order="dateadded", direction="ascending"), "style": "poster"},
+        {"label": tr(("We're Waiting…", "We're Waiting…")), "path": "videodb://tvshows/titles/?xsp=" + xsp("tvshows", rules=[("playcount", "is", "0")], order="dateadded", direction="ascending"), "style": "poster"},
         # 9  Top Rated TV (top_rated, land, TMDb check)
         _tmdb_widget(tr(("Top Rated TV", "Hoogst Gewaardeerde Series")), "plugin://skin.master.work/?list=tmdb&path=tv/top_rated", "land") if has_tmdb else None,
         # 10 Classics (year ascending, poster)

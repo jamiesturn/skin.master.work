@@ -1,0 +1,18 @@
+MasterWork v0.8 — Patch Notes
+=============================
+
+- Local Smart Recommendation Engine & Similar Titles: Added a local TF-IDF Smart Scanner (plot, tagline, tags, genres, directors) powering "Based on what you watched" playlists (strictly filtering unwatched items) and a local-library-only Similar Titles tab with portrait posters in Video Info.
+- Video Info & Playback Polish: Added Movie Set quick-jump button, renamed Versions button to "Versions & Extras", added one-click Mark as Watched / Unwatched in Video Info, synced movie/episode/file resume points on pause/stop/end, and extended clearlogo boxes to edges.
+- Internet Archive Public Domain Browser: Added zero-dependency streaming rows for Public Domain Movies, Sci-Fi & Horror Classics, and Film Noir Classics.
+- Backdrop Blur, Tint & Seasonal Effects: Added Blurred Backdrop toggle, Blur Scale/Intensity selector (5-80) with adaptive smoothing, Force Refresh & Clear Cache buttons, URL+radius-only cache keys, and aspect-independent SeasonDecor particle coordinates.
+- Video OSD & Views: Added automatic 2-second clean-screen Screenshot button, 1-20s clamped OSD auto-hide timer, clickable top-bar Back button, Show Parent Folder (..) toggle, and Reload Skin tile in Power Menu & Power Page.
+- Settings Reorganization, Security & Stability: Reorganized Skin Settings into logical categories, migrated API keys out of plain-text files into private Skin.String storage with Safe-Log redaction, added modal Working overlay, and fixed Home vertical scroll preservation.
+
+MasterWork v0.75 — Patch Notes
+==============================
+
+- Multi-Aspect-Ratio Engine: Native responsive layouts across 12 aspect ratios (4:5, 1:1, 5:4, 4:3, 3:2, 16:10, 16:9, 17:9, 18:9, 19.5:9, 21:9, and 32:9).
+- Branding & Startup Intro: Added MasterWork monogram branding, icon/fanart assets, and synchronized startup intro sequence.
+- Title Card & Showcase Views: Improved clearlogo layout, right-aligned fanart in Title Card view, and responsive poster grids.
+- Settings & Navigation: Full-width Settings cards, dock position options (Left, Right, Top, Bottom), and instant theme color switching.
+- Cache & Stability: Hardened blur/tint cache synchronization and fixed return-from-Settings focus behavior.

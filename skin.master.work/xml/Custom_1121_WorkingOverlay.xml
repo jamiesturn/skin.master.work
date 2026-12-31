@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog" id="1121">
+    <defaultcontrol always="true">1</defaultcontrol>
+    <zorder>99</zorder>
+    <controls>
+        <include>DialogDim</include>
+        <control type="button" id="1">
+            <left>0</left>
+            <top>0</top>
+            <width>100%</width>
+            <height>100%</height>
+            <label/>
+            <texturefocus/>
+            <texturenofocus/>
+            <onclick>noop</onclick>
+            <onback>noop</onback>
+            <onup>noop</onup>
+            <ondown>noop</ondown>
+            <onleft>noop</onleft>
+            <onright>noop</onright>
+        </control>
+        <control type="group">
+            <centerleft>50%</centerleft>
+            <centertop>50%</centertop>
+            <width>620</width>
+            <height>140</height>
+            <include content="GlassPanel">
+                <param name="left">0</param>
+                <param name="top">0</param>
+                <param name="width">620</param>
+                <param name="height">140</param>
+            </include>
+            <control type="group">
+                <left>40</left>
+                <top>38</top>
+                <width>64</width>
+                <height>64</height>
+                <include content="Spinner"/>
+            </control>
+            <control type="label" id="2">
+                <left>128</left>
+                <top>30</top>
+                <right>40</right>
+                <height>80</height>
+                <font>font12_bold</font>
+                <textcolor>text</textcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <label>$INFO[Window(home).Property(masterwork.working.text)]</label>
+            </control>
+        </control>
+    </controls>
+</window>

@@ -317,6 +317,15 @@ def apply(tab, why=""):
     """Put the rows of a tab in the slots (and the lists they show in their files). The order is worked out when you
     come to a tab (why='tab'); while you stay, new content only changes the lists, not the order."""
     with STATE["lock"]:
+        _saved_cid = 0
+        _saved_pos = 0
+        if why == "update" and cond("Window.IsActive(home)"):
+            _fid = label("System.CurrentControlId")
+            if _fid.isdigit() and (8101 <= int(_fid) <= 8115 or 8201 <= int(_fid) <= 8215):
+                _saved_cid = int(_fid)
+                _cur_i = label(f"Container({_saved_cid}).CurrentItem")
+                if _cur_i.isdigit():
+                    _saved_pos = max(0, int(_cur_i) - 1)
         orders = STATE.setdefault("order", {})
         rows = plan(tab, None if why == "tab" else orders.get(tab))
         orders[tab] = [r["id"] for r, _i in rows]
@@ -353,7 +362,11 @@ def apply(tab, why=""):
             values = {k: row.get(k, "") for k in KEYS}
             values["sort"] = ""                                 # sorted and limited here (arrange); Kodi keeps the order
             values["limit"] = str(len(items) + 1) if items is not None else "61"
-            values["path"] = f"plugin://skin.master.work/?rows=1&id={row['id']}&rev={rev}"
+            values["path"] = f"plugin://skin.master.work/?rows=1&id={row['id']}"
+            if why == "update" and items is not None and not same:
+                for _rcid in (8100 + slot, 8200 + slot):
+                    if cond(f"Control.IsVisible({_rcid})"):
+                        xbmc.executebuiltin(f"Container({_rcid}).Refresh")
             values["src"] = row["path"]
             values["id"] = row["id"]
             values["sub"] = sub_text(row)
@@ -363,6 +376,7 @@ def apply(tab, why=""):
                 if HOME.getProperty(pre + k) != v:
                     HOME.setProperty(pre + k, v)
         STATE["applied"] = tab
+
         if why == "tab":
             log(f"tab {tab}: {len(rows)} rows")
 
@@ -495,7 +509,13 @@ class RowService:
             dirty = HOME.getProperty("masterwork.rows.dirty")
             if tab != STATE["tab"]:
                 STATE.update(tab=tab, visit=(tab, now), dirty_seen=dirty)
+                for _s in range(1, 16):
+                    HOME.clearProperty(f"masterwork.slot.{_s}.id")
+                    HOME.clearProperty(f"masterwork.slot.{_s}.path")
                 apply(tab, "tab")
+                for _cid in tuple(range(8101, 8111)) + tuple(range(8201, 8211)):
+                    if cond(f"Control.IsVisible({_cid})"):
+                        xbmc.executebuiltin(f"Container.Refresh({_cid})")
             elif dirty != STATE.get("dirty_seen"):
                 STATE["dirty_seen"] = dirty
                 apply(tab, "update")
@@ -553,6 +573,11 @@ class RowService:
         """Fetch the sources that are old (or that something new happened to) and update the slots when a list changed."""
         try:
             changed = False
+            prio = HOME.getProperty("masterwork.priority_src") or ""
+            if prio:
+                HOME.clearProperty("masterwork.priority_src")
+                if direct.refresh(prio, "priority"):
+                    HOME.setProperty("masterwork.rows.dirty", str(time.time()))
             now = time.time()
             all_sources = []
             for tab in tabs():

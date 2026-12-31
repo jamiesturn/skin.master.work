@@ -385,9 +385,18 @@ def sync():
     set_string("masterwork.accent.label", tr(dict(ACCENTS).get(accent, ACCENTS[0][1])))
     scan_flags()
     for name, options in (("masterwork.landscape", LANDSCAPE), ("masterwork.watched", WATCHED), ("masterwork.glow", GLOW),
-                          ("masterwork.pauseinfo", PAUSE), ("masterwork.posterfocus", POSTERFOCUS), ("masterwork.osdclose", OSDCLOSE),
+                          ("masterwork.pauseinfo", PAUSE), ("masterwork.posterfocus", POSTERFOCUS),
                           ("masterwork.trailer.delay", TRAILER_DELAY), ("masterwork.header", HEADER), ("masterwork.dock.theme", DOCK_THEME)):
         set_string(name + ".label", tr(dict(options).get(skin_string(name), options[0][1])))
+    osd_sec = skin_string("masterwork.osdclose")
+    if osd_sec.isdigit():
+        sec_val = max(1, min(20, int(osd_sec)))
+        set_string("masterwork.osdclose", str(sec_val))
+        set_string("masterwork.osdclose.alarm", f"00:{sec_val:02d}")
+        set_string("masterwork.osdclose.label", tr(("{0} seconds", "{0} seconden"), sec_val) if sec_val > 1 else tr(("1 second", "1 seconde")))
+    else:
+        set_string("masterwork.osdclose.alarm", "")
+        set_string("masterwork.osdclose.label", tr(dict(OSDCLOSE).get(osd_sec, OSDCLOSE[0][1])))
     val = skin_string("masterwork.header")
     set_bool("masterwork.hideclock", val == "off")
     set_bool("masterwork.hidetopbar", val in ("clock", "off"))
@@ -581,6 +590,78 @@ def sync_select_action():
         pass
 
 
+
+def toggle_parent_folder():
+    """Toggle Show parent folder (..) back item inside view containers (disabled by default)."""
+    import json
+    cur = xbmc.getCondVisibility("Skin.HasSetting(masterwork.views.showparent)")
+    new_val = not cur
+    set_bool("masterwork.views.showparent", new_val)
+    req = {"jsonrpc": "2.0", "id": 1, "method": "Settings.SetSettingValue",
+           "params": {"setting": "filelists.showparentdiritems", "value": bool(new_val)}}
+    try:
+        xbmc.executeJSONRPC(json.dumps(req))
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def pick_osdclose():
+    """Pick VideoOSD auto-hide timeout: Never (disabled) or 1-20 seconds (clamped)."""
+    choices = [
+        tr(("Never (disabled)", "Nooit (uitgeschakeld)")),
+        tr(("1 second", "1 seconde")),
+        tr(("3 seconds", "3 seconden")),
+        tr(("5 seconds", "5 seconden")),
+        tr(("8 seconds", "8 seconden")),
+        tr(("10 seconds", "10 seconden")),
+        tr(("15 seconds", "15 seconden")),
+        tr(("20 seconds", "20 seconden")),
+        tr(("Custom (1-20 seconds)…", "Aangepast (1-20 seconden)…")),
+    ]
+    vals = ["", "1", "3", "5", "8", "10", "15", "20", "custom"]
+    pick = xbmcgui.Dialog().select(tr(("Close the player menu by itself", "Spelermenu vanzelf sluiten")), choices)
+    if pick < 0:
+        return
+    chosen = vals[pick]
+    if chosen == "custom":
+        raw = xbmcgui.Dialog().numeric(0, tr(("Seconds (1-20)", "Seconden (1-20)")), skin_string("masterwork.osdclose") or "5")
+        if not raw or not raw.isdigit():
+            return
+        sec = max(1, min(20, int(raw)))
+        chosen = str(sec)
+    if chosen:
+        sec = max(1, min(20, int(chosen)))
+        set_string("masterwork.osdclose", str(sec))
+        set_string("masterwork.osdclose.alarm", f"00:{sec:02d}")
+        set_string("masterwork.osdclose.label", tr(("{0} seconds", "{0} seconden"), sec) if sec > 1 else tr(("1 second", "1 seconde")))
+    else:
+        set_string("masterwork.osdclose", "")
+        set_string("masterwork.osdclose.alarm", "")
+        set_string("masterwork.osdclose.label", tr(("Never (disabled)", "Nooit (uitgeschakeld)")))
+
+
+def pick_blur_radius():
+    """Choose Gaussian blur scale/intensity (5-80) and trigger immediate blur rebuild."""
+    options = [
+        ("12", tr(("Subtle (12)", "Subtiel (12)"))),
+        ("28", tr(("Balanced — default (28)", "Gebalanceerd — standaard (28)"))),
+        ("45", tr(("Strong (45)", "Sterk (45)"))),
+        ("65", tr(("Ultra (65)", "Ultra (65)"))),
+        ("custom", tr(("Custom (5-80)…", "Aangepast (5-80)…"))),
+    ]
+    pick = xbmcgui.Dialog().select(tr(("Blur scale / intensity", "Vervagingsschaal / intensiteit")), [lbl for _v, lbl in options])
+    if pick < 0:
+        return
+    chosen = options[pick][0]
+    if chosen == "custom":
+        raw = xbmcgui.Dialog().numeric(0, tr(("Blur radius (5-80)", "Vervagingsstraal (5-80)")), skin_string("masterwork.blur.radius") or "28")
+        if not raw or not raw.isdigit():
+            return
+        chosen = str(max(5, min(80, int(raw))))
+    set_string("masterwork.blur.radius", chosen)
+    set_string("masterwork.blur.radius.label", dict(options).get(chosen, f"{chosen}px"))
+    xbmc.executebuiltin("RunScript(special://skin/scripts/blurbg.py,refresh)")
+
 if __name__ == "__main__":
     import sys as _sys2
     if len(_sys2.argv) > 1 and _sys2.argv[1] == "selectaction":
@@ -607,7 +688,7 @@ if __name__ == "__main__":
         "watched": pick_watched,
         "glow": lambda: pick_option("masterwork.glow", GLOW, tr(("Edge glow", "Randgloed"))),
         "pauseinfo": lambda: pick_option("masterwork.pauseinfo", PAUSE, tr(("Show info after", "Info tonen na"))),
-        "osdclose": lambda: pick_option("masterwork.osdclose", OSDCLOSE, tr(("Close the player menu by itself", "Spelermenu vanzelf sluiten"))),
+        "osdclose": pick_osdclose, "parentfolder": toggle_parent_folder, "blurradius": pick_blur_radius,
         "osdbuttons": pick_osd,
         "osdorder": pick_osd_order,
         "flags": explain_flags,

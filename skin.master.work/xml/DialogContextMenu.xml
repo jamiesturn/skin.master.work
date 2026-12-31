@@ -8,6 +8,9 @@
         <top>0</top>
     </coordinates>
     <include>Anim_Dialog</include>
+    <onunload condition="Window.IsActive(home) + !String.IsEmpty(Window(home).Property(masterwork.row))">SetFocus($INFO[Window(home).Property(masterwork.row)])</onunload>
+    <onunload condition="Window.IsActive(home) + !String.IsEmpty(Window(home).Property(masterwork.row))">Action(Down)</onunload>
+    <onunload condition="Window.IsActive(home) + !String.IsEmpty(Window(home).Property(masterwork.row))">Action(Up)</onunload>
     <controls>
         <!-- Dim the screen behind the menu (oversized because the dialog moves) -->
         <control type="image">

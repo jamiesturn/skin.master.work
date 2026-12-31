@@ -626,6 +626,211 @@ def person_movies_list(role="writer", kind="movies", name=""):
     return rows
 
 
+def public_domain_list(collection="feature_films", rows_count=50):
+    """Fetch public-domain feature films from Internet Archive's official JSON search API (6h disk cache)."""
+    _col_map = {"sci-fi_horror": "SciFi_Horror", "film_noir": "Film_Noir"}
+    collection = _col_map.get((collection or "").strip().lower(), (collection or "feature_films").strip())
+    import hashlib
+    import os
+    import time
+    import urllib.parse
+    import urllib.request
+    import xbmcvfs
+
+    cache_dir = xbmcvfs.translatePath("special://profile/addon_data/skin.master.work/cache/")
+    os.makedirs(cache_dir, exist_ok=True)
+    ckey = hashlib.md5(f"ia:{collection}:{rows_count}".encode("utf-8")).hexdigest()
+    cpath = os.path.join(cache_dir, f"ia_{ckey}.json")
+    docs = None
+    try:
+        if os.path.isfile(cpath) and (time.time() - os.path.getmtime(cpath)) < 21600:
+            with open(cpath, "r", encoding="utf-8") as fh:
+                cached = json.load(fh)
+            if cached:
+                docs = cached
+    except Exception:
+        docs = None
+
+    if docs is None:
+        q = urllib.parse.quote(f"collection:({collection}) AND mediatype:(movies)")
+        base_search = "https://archive.org" + "/advancedsearch.php"
+        api_url = (
+            f"{base_search}?q={q}&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&fl[]=downloads"
+            f"&sort[]=downloads+desc&rows={int(rows_count)}&page=1&output=json"
+        )
+        try:
+            req = urllib.request.Request(api_url, headers={"User-Agent": "MasterWork-Kodi/0.75"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+            docs = ((payload.get("response") or {}).get("docs") or [])
+            if docs:
+                with open(cpath, "w", encoding="utf-8") as fh:
+                    json.dump(docs, fh)
+        except Exception as exc:
+            log(f"public_domain_list error: {exc}")
+            docs = []
+
+    base_img = "https://archive.org" + "/services/img/"
+    out = []
+    for d in docs:
+        ident = (d.get("identifier") or "").strip()
+        if not ident:
+            continue
+        raw_title = d.get("title") or ident
+        if isinstance(raw_title, list):
+            raw_title = raw_title[0] if raw_title else ident
+        title = str(raw_title).strip()
+        year_raw = d.get("year") or ""
+        if isinstance(year_raw, list):
+            year_raw = year_raw[0] if year_raw else ""
+        try:
+            year = int(str(year_raw)[:4])
+        except ValueError:
+            year = 0
+        desc = d.get("description") or ""
+        if isinstance(desc, list):
+            desc = " ".join(str(x) for x in desc)
+        thumb = f"{base_img}{urllib.parse.quote(ident)}"
+
+        li = xbmcgui.ListItem(label=title, offscreen=True)
+        li.setProperty("IsPlayable", "true")
+        li.setArt({"poster": thumb, "thumb": thumb, "fanart": thumb})
+        tag = li.getVideoInfoTag()
+        tag.setMediaType("movie")
+        tag.setTitle(title)
+        if year > 0:
+            tag.setYear(year)
+        if desc:
+            tag.setPlot(str(desc)[:1200])
+
+        play_url = f"plugin://skin.master.work/?play_ia={urllib.parse.quote(ident)}"
+        out.append((play_url, li, False))
+    return out
+
+
+def play_public_domain(handle, ident):
+    """Resolve the best playable MP4 stream for an Internet Archive item and pass it to Kodi."""
+    import urllib.parse
+    import urllib.request
+
+    ident = (ident or "").strip()
+    base_meta = "https://archive.org" + "/metadata/"
+    base_dl = "https://archive.org" + "/download/"
+    meta_url = f"{base_meta}{urllib.parse.quote(ident)}/files"
+    stream_url = ""
+    try:
+        req = urllib.request.Request(meta_url, headers={"User-Agent": "MasterWork-Kodi/0.75"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+        files = payload.get("result") or []
+        mp4s = [f for f in files if str(f.get("name", "")).lower().endswith(".mp4")]
+        mp4s.sort(key=lambda f: (0 if "h.264" in str(f.get("format", "")).lower() or "mpeg4" in str(f.get("format", "")).lower() else 1, -int(f.get("size") or 0)))
+        if mp4s:
+            fname = urllib.parse.quote(mp4s[0]["name"])
+            stream_url = f"{base_dl}{urllib.parse.quote(ident)}/{fname}"
+    except Exception as exc:
+        log(f"play_public_domain error ({ident}): {exc}")
+
+    if stream_url:
+        li = xbmcgui.ListItem(path=stream_url, offscreen=True)
+        xbmcplugin.setResolvedUrl(handle, True, li)
+    else:
+        xbmcplugin.setResolvedUrl(handle, False, xbmcgui.ListItem(offscreen=True))
+
+
+def local_similar_list(dbtype="movie", dbid=0, tmdb_id="", title="", year=0):
+    """Merge local TF-IDF Smart Scanner matches + TMDb similar/recommendations filtered strictly to local library."""
+    import smart_scanner
+
+    kind = "tvshow" if str(dbtype).strip().lower() in ("tvshow", "tv") else "movie"
+    try:
+        dbid_int = int(str(dbid or "0").strip() or 0)
+    except ValueError:
+        dbid_int = 0
+    try:
+        year_int = int(str(year or "0").strip()[:4] or 0)
+    except ValueError:
+        year_int = 0
+
+    idx = smart_scanner.load_index()
+    docs = idx.get("docs") or {}
+    local_docs = [d for d in docs.values() if d.get("kind") == kind]
+    by_tmdb = {str(d.get("tmdb")): d for d in local_docs if d.get("tmdb")}
+    by_title_year = {(d.get("title", "").lower(), int(d.get("year") or 0)): d for d in local_docs if d.get("title")}
+    by_title = {d.get("title", "").lower(): d for d in local_docs if d.get("title")}
+
+    # Resolve target's TMDb ID from local index if Kodi didn't pass UniqueID(tmdb)
+    tmdb_str = str(tmdb_id or "").strip()
+    if not tmdb_str and dbid_int > 0 and f"{kind}:{dbid_int}" in docs:
+        tmdb_str = str(docs[f"{kind}:{dbid_int}"].get("tmdb") or "").strip()
+
+    seen_keys = {f"{kind}:{dbid_int}"} if dbid_int > 0 else set()
+    merged = []
+
+    # 1. Local Smart Scanner (plot + tagline + tags + genre/director TF-IDF)
+    for d in smart_scanner.similar_local(kind, dbid=dbid_int, tmdb_id=tmdb_str, title=title, year=year_int, limit=20):
+        k = d.get("key")
+        if k and k not in seen_keys:
+            seen_keys.add(k)
+            merged.append(d)
+
+    # 2. TMDb /similar + /recommendations filtered strictly to titles present in the local library
+    if tmdb_str.isdigit():
+        try:
+            import info as info_mod
+            t_kind = "tv" if kind == "tvshow" else "movie"
+            for endpoint in (f"{t_kind}/{tmdb_str}/recommendations", f"{t_kind}/{tmdb_str}/similar"):
+                res = info_mod.tmdb(endpoint) or {}
+                for r in (res.get("results") or []):
+                    rid = str(r.get("id") or "").strip()
+                    rtitle = (r.get("title") or r.get("name") or "").strip()
+                    rdate = (r.get("release_date") or r.get("first_air_date") or "")[:4]
+                    ryear = int(rdate) if rdate.isdigit() else 0
+                    hit = by_tmdb.get(rid)
+                    if hit is None and rtitle:
+                        hit = by_title_year.get((rtitle.lower(), ryear)) or by_title.get(rtitle.lower())
+                    if hit and hit.get("key") not in seen_keys:
+                        seen_keys.add(hit["key"])
+                        merged.append(hit)
+        except Exception as exc:
+            log(f"local_similar_list tmdb lookup error: {exc}")
+
+    out = []
+    media_type = "tvshow" if kind == "tvshow" else "movie"
+    for d in merged[:20]:
+        item_title = d.get("title") or ""
+        item_dbid = int(d.get("dbid") or 0)
+        item_year = int(d.get("year") or 0)
+        art = d.get("art") or {}
+        li = xbmcgui.ListItem(label=item_title, offscreen=True)
+        li.setProperty("DBType", media_type)
+        li.setProperty("DBID", str(item_dbid))
+        li.setProperty("IsPlayable", "false")
+        li.setArt({
+            "poster": art.get("poster") or art.get("thumb") or "",
+            "thumb": art.get("landscape") or art.get("fanart") or art.get("poster") or "",
+            "landscape": art.get("landscape") or art.get("fanart") or "",
+            "fanart": art.get("fanart") or art.get("landscape") or "",
+        })
+        tag = li.getVideoInfoTag()
+        tag.setMediaType(media_type)
+        tag.setDbId(item_dbid)
+        tag.setTitle(item_title)
+        if item_year > 0:
+            tag.setYear(item_year)
+        if d.get("rating"):
+            tag.setRating(float(d["rating"]))
+        if d.get("tmdb"):
+            tag.setUniqueIDs({"tmdb": str(d["tmdb"])}, "tmdb")
+
+        if kind == "tvshow":
+            path = f"videodb://tvshows/titles/{item_dbid}/"
+            out.append((path, li, True))
+        else:
+            path = f"plugin://skin.master.work/?open_info=movie&dbid={item_dbid}"
+            out.append((path, li, False))
+    return out
+
 def main():
     handle = int(sys.argv[1])
     if sys.argv[2].startswith("?rows=1"):             # 3.0.36: a row of Home, ready (rows.py)
@@ -637,6 +842,10 @@ def main():
         kind = "tvshows" if params.get("kind") == "tvshows" else "movies"
         enc = urllib.parse.quote(params["open_xsp"])
         xbmc.executebuiltin(f"ActivateWindow(Videos,videodb://{kind}/titles/?xsp={enc},return)")
+        return
+
+    if params.get("play_ia"):
+        play_public_domain(handle, params.get("play_ia", ""))
         return
     if params.get("open_info"):
         xbmc.executebuiltin("Action(Info)")
@@ -678,6 +887,24 @@ def main():
     if params.get("list") == "runtime":
         rows = runtime_list(params.get("path", ""), int(params.get("max") or 120))
         xbmcplugin.setContent(handle, "movies")
+        xbmcplugin.addDirectoryItems(handle, rows, len(rows))
+        xbmcplugin.endOfDirectory(handle, succeeded=True, cacheToDisc=False)
+        return
+    if params.get("list") == "public_domain":
+        rows = public_domain_list(params.get("collection", "feature_films"), int(params.get("rows") or 50))
+        xbmcplugin.setContent(handle, "movies")
+        xbmcplugin.addDirectoryItems(handle, rows, len(rows))
+        xbmcplugin.endOfDirectory(handle, succeeded=True, cacheToDisc=False)
+        return
+    if params.get("list") == "local_similar":
+        rows = local_similar_list(
+            dbtype=params.get("dbtype", "movie"),
+            dbid=params.get("dbid", "0"),
+            tmdb_id=params.get("tmdb", ""),
+            title=params.get("title", ""),
+            year=params.get("year", "0"),
+        )
+        xbmcplugin.setContent(handle, "tvshows" if params.get("dbtype") == "tvshow" else "movies")
         xbmcplugin.addDirectoryItems(handle, rows, len(rows))
         xbmcplugin.endOfDirectory(handle, succeeded=True, cacheToDisc=False)
         return

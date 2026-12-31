@@ -1236,7 +1236,7 @@
 <item><label>$LOCALIZE[31700]</label><label2>$LOCALIZE[31681]</label2><icon>icons/settings.png</icon><onclick>ActivateWindow(SkinSettings)</onclick></item>
 <item><label>$LOCALIZE[31682]</label><label2>$LOCALIZE[31683]</label2><icon>icons/layout.png</icon><onclick>RunScript(special://skin/scripts/menu.py)</onclick></item>
 <item><label>$LOCALIZE[31684]</label><label2>$LOCALIZE[31685]</label2><icon>icons/play.png</icon><onclick>ActivateWindow(PlayerSettings)</onclick></item>
-<item><label>$LOCALIZE[31336]</label><label2>$LOCALIZE[31337]</label2><icon>icons/sparkle.png</icon><onclick>RunScript(special://skin/scripts/whatsnew.py)</onclick></item>
+<item><label>$LOCALIZE[31336]</label><label2>$LOCALIZE[31337]</label2><icon>icons/doc.png</icon><onclick>RunScript(special://skin/scripts/patchnotes.py)</onclick></item>
 <item><label>$LOCALIZE[31690]</label><label2>$LOCALIZE[31691]</label2><icon>icons/monitor.png</icon><onclick>ActivateWindow(SystemSettings)</onclick></item>
 <item><label>$LOCALIZE[31758]</label><label2>$LOCALIZE[31759]</label2><icon>icons/refresh.png</icon><onclick>RunScript(special://skin/scripts/updater.py,check)</onclick></item>
                     </content>
@@ -1264,6 +1264,7 @@
 <item><label>$LOCALIZE[31695]</label><icon>icons/clock.png</icon><onclick>Suspend()</onclick><visible>System.CanSuspend</visible></item>
 <item><label>$LOCALIZE[31696]</label><icon>icons/bell.png</icon><onclick>RunScript(special://skin/scripts/sleep.py)</onclick></item>
 <item><label>$LOCALIZE[31697]</label><icon>icons/user.png</icon><onclick>System.LogOff</onclick><visible>System.HasLoginScreen | Integer.IsGreater(System.ProfileCount,1)</visible></item>
+<item><label>$LOCALIZE[20183]</label><icon>icons/refresh.png</icon><onclick condition="$EXP[MasterWorkBarLeft]">SetFocus(9000)</onclick><onclick condition="$EXP[MasterWorkBarRight]">SetFocus(9001)</onclick><onclick condition="$EXP[MasterWorkBarBottom]">SetFocus(9002)</onclick><onclick condition="$EXP[MasterWorkBarTop]">SetFocus(9003)</onclick><onclick>ReloadSkin()</onclick></item>
                     </content>
                 </control>
             </control>

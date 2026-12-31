@@ -216,6 +216,19 @@
                     <onclick>ActivateWindow(Settings)</onclick>
                     <visible>[true] + !Skin.HasSetting(masterwork.pm.hide.settings)</visible>
                 </control>
+                <control type="button" id="9109">
+                    <width>560</width>
+                    <height>72</height>
+                    <font>font_label</font>
+                    <textcolor>text2</textcolor>
+                    <textoffsetx>28</textoffsetx>
+                    <texturefocus border="20" colordiffuse="focus">rr20.png</texturefocus>
+                    <texturenofocus/>
+                    <label>$LOCALIZE[20183]</label>
+                    <onclick>Dialog.Close(all,true)</onclick>
+                    <onclick>ReloadSkin()</onclick>
+                    <visible>!Skin.HasSetting(masterwork.pm.hide.reload)</visible>
+                </control>
             </control>
         </control>
     </controls>

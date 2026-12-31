@@ -636,7 +636,48 @@ def fen_light_mark(addon_id, item, watched):
     return True
 
 
+def _toggle_local_library_watched():
+    def _rpc(method, params):
+        raw = xbmc.executeJSONRPC(json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}))
+        return (json.loads(raw) or {}).get("result") or {}
+
+    dbtype = (info("DBType") or "").strip().lower()
+    dbid_raw = (info("DBID") or "").strip()
+    if not dbid_raw.isdigit() or int(dbid_raw) <= 0 or dbtype not in ("movie", "episode", "tvshow"):
+        return False
+    dbid = int(dbid_raw)
+    cur_state = HOME.getProperty("masterwork.info.watched")
+    if cur_state in ("0", "1"):
+        watched = cur_state == "1"
+    else:
+        pc = (info("PlayCount") or "0").strip()
+        watched = pc.isdigit() and int(pc) > 0
+    new_pc = 0 if watched else 1
+    if dbtype == "movie":
+        _rpc("VideoLibrary.SetMovieDetails", {"movieid": dbid, "playcount": new_pc, "resume": {"position": 0, "total": 0}})
+    elif dbtype == "episode":
+        _rpc("VideoLibrary.SetEpisodeDetails", {"episodeid": dbid, "playcount": new_pc, "resume": {"position": 0, "total": 0}})
+    elif dbtype == "tvshow":
+        eps = (_rpc("VideoLibrary.GetEpisodes", {"tvshowid": dbid, "properties": ["playcount"]}) or {}).get("episodes") or []
+        for ep in eps:
+            eid = int(ep.get("episodeid") or 0)
+            if eid > 0:
+                _rpc("VideoLibrary.SetEpisodeDetails", {"episodeid": eid, "playcount": new_pc})
+    HOME.setProperty("masterwork.info.watched", str(new_pc))
+    HOME.setProperty("masterwork.lib.changed", f"{time.time():.0f}")
+    HOME.setProperty("masterwork.rows.dirty", str(time.time()))
+    try:
+        import threading
+        import recs
+        threading.Thread(target=recs.rebuild, daemon=True).start()
+    except Exception:
+        pass
+    notify(tr("watched" if new_pc else "unwatched"))
+    return True
+
 def toggle_watched():
+    if _toggle_local_library_watched():
+        return
     if use_lv() and not fen_light_id():
         lv_watched()
         return
@@ -674,9 +715,8 @@ def toggle_watched():
 TMDB_KEYFILES = (
     "special://profile/addon_data/skin.master.work/tmdb_key.txt",
 )
-# 3.0.9: MasterWork's own TMDB key (Wilfried's, public like the Trakt client id), used when you did not enter a key of
-# your own and the video add-on has none either; so search, the info page and the rows work right after installing
 MASTERWORK_TMDB_KEY = "81d47c322f4bbec199751d9f55e8dda1"
+_TMDB_SKIN_KEY = "masterwork.key.tmdb"
 
 
 def _read_key(path):
@@ -687,30 +727,36 @@ def _read_key(path):
         return ""
 
 
+def _migrate_plain_tmdb_key():
+    stored = (xbmc.getInfoLabel(f"Skin.String({_TMDB_SKIN_KEY})") or "").strip()
+    if stored:
+        return stored
+    for path in TMDB_KEYFILES:
+        val = _read_key(path)
+        if val:
+            xbmc.executebuiltin(f'Skin.SetString({_TMDB_SKIN_KEY},"{val}")', True)
+            try:
+                xbmcvfs.delete(path)
+            except Exception:  # noqa: BLE001
+                pass
+            return val
+    return ""
+
+
 _KEY = {"value": "", "time": 0.0}
 
 
 def tmdb_key():
-    """Your own free TMDB key: the key you entered in Skin settings, else the video add-on's, else MasterWork's own.
-    Remembered for 10 minutes (the background helper asks for it hundreds of times)."""
+    """Return user's TMDB key from private Skin.String storage (migrating any legacy plain-text file)."""
     if _KEY["value"] and time.time() - _KEY["time"] < 600:
         return _KEY["value"]
-    key = ""
-    for path in TMDB_KEYFILES:
-        if key:
-            break
-        key = _read_key(path)
-    if not key:                                         # the video add-on: its own setting, or the tester code's keys.json
+    key = _migrate_plain_tmdb_key()
+    if not key:
         try:
             key = (xbmcaddon.Addon("plugin.video.masterwork").getSetting("tmdb_key") or "").strip() \
                 if xbmc.getCondVisibility("System.HasAddon(plugin.video.masterwork)") else ""
-        except Exception:  # noqa: BLE001 - not installed
+        except Exception:  # noqa: BLE001
             key = ""
-        if not key:
-            try:
-                key = str(json.loads(_read_key("special://profile/addon_data/plugin.video.masterwork/keys.json") or "{}").get("tmdb") or "").strip()
-            except ValueError:
-                key = ""
     if not key:
         key = MASTERWORK_TMDB_KEY
     _KEY.update(value=key, time=time.time())
@@ -718,16 +764,24 @@ def tmdb_key():
 
 
 def set_tmdb_key():
-    """Skin settings > Accounts: type your own TMDB key (empty = remove it)."""
-    text = ("TMDB API-sleutel (gratis op themoviedb.org > Instellingen > API)" if _NL
-            else "TMDB API key (free at themoviedb.org > Settings > API)")
-    key = xbmcgui.Dialog().input(text, defaultt=_read_key(TMDB_KEYFILES[0]))
-    if key is None or (not key.strip() and not _read_key(TMDB_KEYFILES[0])):
+    """Store user's TMDB API key in Kodi's private Skin.String storage (never plain-text files)."""
+    cur = _migrate_plain_tmdb_key()
+    hint = f" (current: ••••{cur[-4:]})" if len(cur) >= 4 else ""
+    text = (("TMDB API-sleutel" if _NL else "TMDB API key") + hint)
+    key = xbmcgui.Dialog().input(text, defaultt="")
+    if key is None:
         return
-    xbmcvfs.mkdirs("special://profile/addon_data/skin.master.work/")
-    with xbmcvfs.File(TMDB_KEYFILES[0], "w") as fh:
-        fh.write(key.strip())
-    _KEY["time"] = 0.0                              # use the new key right away
+    clean = key.strip()
+    if clean:
+        xbmc.executebuiltin(f'Skin.SetString({_TMDB_SKIN_KEY},"{clean}")', True)
+    else:
+        xbmc.executebuiltin(f"Skin.Reset({_TMDB_SKIN_KEY})", True)
+    for path in TMDB_KEYFILES:
+        try:
+            xbmcvfs.delete(path)
+        except Exception:  # noqa: BLE001
+            pass
+    _KEY["time"] = 0.0
     notify(tr("saved"))
 
 
