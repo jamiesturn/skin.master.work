@@ -252,11 +252,14 @@ def clear_widget_cache(notify_user=True):
                 try:
                     data = json.loads(raw)
                     rules = data.setdefault("rules", {}).setdefault("and", [])
-                    has_added = any(r.get("field") == "addedon" for r in rules)
-                    has_pc = any(r.get("field") == "playcount" for r in rules)
-                    if has_added and not has_pc:
-                        rules.append({"field": "playcount", "operator": "lessthan", "value": ["1"]})
-                        return "xsp=" + urllib.parse.quote(json.dumps(data, separators=(",", ":")))
+                    order_m = (data.get("order") or {}).get("method", "")
+                    is_waiting = (data.get("type") == "tvshows" and order_m == "dateadded") or any(r.get("field") == "addedon" for r in rules)
+                    if is_waiting:
+                        new_rules = [r for r in rules if r.get("field") != "playcount"]
+                        new_rules.append({"field": "playcount", "operator": "lessthan", "value": ["1"]})
+                        if new_rules != rules:
+                            data["rules"]["and"] = new_rules
+                            return "xsp=" + urllib.parse.quote(json.dumps(data, separators=(",", ":")))
                 except Exception:
                     pass
                 return m.group(0)

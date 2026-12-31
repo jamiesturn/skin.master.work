@@ -438,7 +438,7 @@ def plain_tabs():
         # 7  Underrated & Hidden Gems (discover, TMDb check)
         _tmdb_widget(tr(("Underrated & Hidden Gems", "Ondergewaardeerd & Verborgen Schatten")), "plugin://skin.master.work/?list=tmdb&path=discover/tv?vote_average.lt=6.5&sort_by=vote_count.desc", "poster") if has_tmdb else None,
         # 8  We're Waiting… (dateadded ascending, poster)
-        {"label": tr(("We're Waiting…", "We're Waiting…")), "path": "videodb://tvshows/titles/?xsp=" + xsp("tvshows", rules=[("playcount", "is", "0")], order="dateadded", direction="ascending"), "style": "poster"},
+        {"label": tr(("We're Waiting…", "We're Waiting…")), "path": "videodb://tvshows/titles/?xsp=" + xsp("tvshows", rules=[("playcount", "lessthan", "1")], order="dateadded", direction="ascending"), "style": "poster"},
         # 9  Top Rated TV (top_rated, land, TMDb check)
         _tmdb_widget(tr(("Top Rated TV", "Hoogst Gewaardeerde Series")), "plugin://skin.master.work/?list=tmdb&path=tv/top_rated", "land") if has_tmdb else None,
         # 10 Classics (year ascending, poster)
