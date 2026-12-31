@@ -2,7 +2,7 @@
   {os.path.basename(SKIN_DIR).upper()}/XML - COMPLETE INDEX OF CONTROLS, VARIABLES, EXPRESSIONS, INCLUDES
   Generated: 2026-12-31
   Files scanned: 100
-  Controls: 796, Variables: 771, Expressions: 192, Includes: 111
+  Controls: 798, Variables: 771, Expressions: 192, Includes: 111
 ====================================================================================================
 
 ====================================================================================================
@@ -16,7 +16,7 @@
     22000-22200, 22202, 22204-22205, 22216-22309, 22311-22999
 
   Standard Range (1-8999 excluding reserved 1-12, 50-59):
-    Used: 587 unique IDs
+    Used: 589 unique IDs
     Highest used: 59560
 
 ====================================================================================================
@@ -144,7 +144,7 @@
   ID 58  [list        ]  Viewtype_58_SeasonPage.xml:56
     Label: E$INFO[ListItem.Episode]  ·  $INFO[ListItem.Title]
 
-  ID 60  [scrollbar   ]  SkinSettings.xml:776
+  ID 60  [scrollbar   ]  SkinSettings.xml:782
     Comment: Menu bar corner toggle
 
   ID 61  [scrollbar   ]  SettingsCategory.xml:46
@@ -840,17 +840,20 @@
   ID 1804  [button      ]  SkinSettings.xml:743
     Label: $LOCALIZE[31171]
 
-  ID 1805  [button      ]  SkinSettings.xml:755
+  ID 1805  [button      ]  SkinSettings.xml:761
     Label: $LOCALIZE[31172]
 
-  ID 1806  [button      ]  SkinSettings.xml:761
+  ID 1806  [button      ]  SkinSettings.xml:767
     Label: $LOCALIZE[31173]
 
-  ID 1807  [button      ]  SkinSettings.xml:767
+  ID 1807  [button      ]  SkinSettings.xml:773
     Label: $LOCALIZE[31477]
 
   ID 1809  [button      ]  SkinSettings.xml:749
     Label: $LOCALIZE[31669]
+
+  ID 1810  [button      ]  SkinSettings.xml:755
+    Label: Clear widget cache
 
   ID 1907  [button      ]  SkinSettings.xml:399
     Label: Search Background
@@ -2233,17 +2236,20 @@
   ID 21804  [group       ]  SkinSettings.xml:743
     Label: $LOCALIZE[31171]
 
-  ID 21805  [group       ]  SkinSettings.xml:755
+  ID 21805  [group       ]  SkinSettings.xml:761
     Label: $LOCALIZE[31172]
 
-  ID 21806  [group       ]  SkinSettings.xml:761
+  ID 21806  [group       ]  SkinSettings.xml:767
     Label: $LOCALIZE[31173]
 
-  ID 21807  [group       ]  SkinSettings.xml:767
+  ID 21807  [group       ]  SkinSettings.xml:773
     Label: $LOCALIZE[31477]
 
   ID 21809  [group       ]  SkinSettings.xml:749
     Label: $LOCALIZE[31669]
+
+  ID 21810  [group       ]  SkinSettings.xml:755
+    Label: Clear widget cache
 
   ID 21907  [group       ]  SkinSettings.xml:399
     Label: Search Background

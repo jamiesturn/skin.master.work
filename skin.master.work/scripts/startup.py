@@ -226,6 +226,78 @@ def saver_keymap():
         log("removed the screensaver's OK keymap")
 
 
+
+def clear_widget_cache(notify_user=True):
+    """Migrate legacy widget XSP filters (e.g. We're waiting playcount < 1), purge direct/final caches, and force refresh."""
+    import glob
+    import json
+    import os
+    import re
+    import time
+    import urllib.parse
+    import xbmcgui
+    import xbmcvfs
+
+    skin_id = xbmc.getSkinDir() or "skin.master.work"
+    addon_dir = xbmcvfs.translatePath(f"special://profile/addon_data/{skin_id}/")
+    sxml = os.path.join(addon_dir, "settings.xml")
+    migrated = False
+    if os.path.isfile(sxml):
+        try:
+            with open(sxml, "r", encoding="utf-8") as fh:
+                txt = fh.read()
+
+            def _add_unwatched(m):
+                raw = urllib.parse.unquote(m.group(1))
+                try:
+                    data = json.loads(raw)
+                    rules = data.setdefault("rules", {}).setdefault("and", [])
+                    has_added = any(r.get("field") == "addedon" for r in rules)
+                    has_pc = any(r.get("field") == "playcount" for r in rules)
+                    if has_added and not has_pc:
+                        rules.append({"field": "playcount", "operator": "lessthan", "value": ["1"]})
+                        return "xsp=" + urllib.parse.quote(json.dumps(data, separators=(",", ":")))
+                except Exception:
+                    pass
+                return m.group(0)
+
+            new_txt = re.sub(r'xsp=([^<"&]+)', _add_unwatched, txt)
+            if new_txt != txt:
+                with open(sxml, "w", encoding="utf-8") as fh:
+                    fh.write(new_txt)
+                migrated = True
+        except Exception as exc:
+            log(f"widget settings migrate: {exc}")
+
+    for sub in ("direct", "final"):
+        for f in glob.glob(os.path.join(addon_dir, sub, "*.json")):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
+
+    try:
+        import recs
+        recs.rebuild()
+    except Exception:
+        pass
+
+    home = xbmcgui.Window(10000)
+    now_str = str(int(time.time()))
+    home.setProperty("masterwork.rows.force", now_str)
+    home.setProperty("masterwork.rows.dirty", now_str)
+    if notify_user:
+        xbmcgui.Dialog().notification("MasterWork", "Widget cache cleared & refreshed", xbmcgui.NOTIFICATION_INFO, 2500)
+    if migrated:
+        xbmc.executebuiltin("ReloadSkin()")
+
+
+def migrate_widgets_once():
+    if xbmc.getInfoLabel("Skin.String(masterwork.v08.migrated)") == "1":
+        return
+    clear_widget_cache(notify_user=False)
+    xbmc.executebuiltin('Skin.SetString(masterwork.v08.migrated,"1")')
+
 def run():
     # 2.1.49: the context menu (DialogContextMenu.xml) shows the video add-on's library options itself, at the top;
     # this tells the add-on to hide its own copies, which Kodi would put at the bottom
@@ -240,6 +312,7 @@ def run():
     step("season page", season_page)
     step("player bar buttons", osd_example)
     step("fresh icons", fresh_icons)
+    step("migrate widgets v0.8", migrate_widgets_once)
     import keymap
     step("keymap", keymap.main)
     import settings
@@ -254,4 +327,8 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "clearwidgets":
+        clear_widget_cache(notify_user=True)
+    else:
+        run()
